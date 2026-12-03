@@ -1,7 +1,8 @@
-import React from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import PermissionHint from '../components/PermissionHint';
 import ScreenHeader from '../components/ScreenHeader';
 import SegmentedControl from '../components/SegmentedControl';
 import { activeHoursPerDay, formatDecimal, formatTime12 } from '../utils/date';
@@ -14,7 +15,36 @@ const THEME_OPTIONS = [
   { value: 'dark', label: 'Ciemny' },
 ];
 
-export default function ProfileScreen({ user, checkins, onEditSettings, onLogout }) {
+export default function ProfileScreen({
+  user,
+  checkins,
+  onEditSettings,
+  onLogout,
+  onTestNotification,
+  hasNotificationPermission,
+}) {
+  const [notificationStatus, setNotificationStatus] = useState(null); // 'sent' | 'refused'
+  const wantsNotifications = user.settings.notificationsEnabled;
+
+  // Permission can be revoked in the system settings while the account still has reminders on.
+  useEffect(() => {
+    if (!wantsNotifications || !hasNotificationPermission || Platform.OS === 'web') return;
+    hasNotificationPermission()
+      .then((granted) => {
+        if (!granted) setNotificationStatus('refused');
+      })
+      .catch((error) => console.warn('Could not check notification permission:', error));
+  }, [wantsNotifications, hasNotificationPermission]);
+
+  const testNotification = async () => {
+    try {
+      setNotificationStatus((await onTestNotification?.()) ? 'sent' : 'refused');
+    } catch (error) {
+      console.warn('Could not send the test notification:', error);
+      setNotificationStatus('refused');
+    }
+  };
+
   const styles = useStyles(makeStyles);
   const { preference, setPreference } = useTheme();
   const entries = doneCheckins(checkins);
@@ -62,10 +92,7 @@ export default function ProfileScreen({ user, checkins, onEditSettings, onLogout
             label="Kategorie"
             value={settings.categories.map((category) => category.name).join(', ') || '—'}
           />
-          <SettingRow
-            label="Powiadomienia push"
-            value={settings.notificationsEnabled ? 'Tak' : 'Nie'}
-          />
+          <SettingRow label="Powiadomienia" value={settings.notificationsEnabled ? 'Tak' : 'Nie'} />
           <SettingRow label="Lokalizacja GPS" value={settings.gpsEnabled ? 'Tak' : 'Nie'} last />
         </Card>
 
@@ -79,6 +106,32 @@ export default function ProfileScreen({ user, checkins, onEditSettings, onLogout
               onTabChange={setPreference}
             />
           </View>
+        </Card>
+
+        <Card>
+          <Text style={styles.cardTitle}>Powiadomienia</Text>
+          <View style={styles.testAction}>
+            <Button
+              testID="test-notification"
+              title="Wyślij testowe powiadomienie"
+              variant="secondary"
+              onPress={testNotification}
+            />
+          </View>
+          {notificationStatus === 'sent' ? (
+            <Text testID="notification-status" style={styles.testNote}>
+              Powiadomienie przyjdzie za 5 sekund.
+            </Text>
+          ) : null}
+          <PermissionHint
+            testID="notification-status"
+            refusal={notificationStatus === 'refused' ? 'blocked' : null}
+            text={
+              Platform.OS === 'web'
+                ? 'Powiadomienia działają tylko w aplikacji na telefonie.'
+                : 'Brak zgody na powiadomienia. Włącz ją w ustawieniach systemu.'
+            }
+          />
         </Card>
 
         <View style={styles.actions}>
@@ -129,6 +182,8 @@ const makeStyles = (colors) =>
       fontWeight: '600',
       color: colors.textPrimary,
     },
+    testAction: { marginTop: 8 },
+    testNote: { fontSize: 13, color: colors.textSecondary, marginTop: 10 },
     themeSwitch: { marginTop: 8, marginBottom: -20 },
     actions: { marginTop: 6 },
     gap: { height: 12 },

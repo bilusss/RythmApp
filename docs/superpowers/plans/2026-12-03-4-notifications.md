@@ -46,10 +46,10 @@ npx expo start        # i = symulator iOS, w = web
 
 **Interfaces (Produces):** `planNotificationTimes({ count, wakeTime, sleepTime, now, seed }) -> Date[]` (rosnąco, tylko przyszłe, najwyżej 60).
 
-- [ ] Algorytm jak `slots()` w `backend/src/scheduler.js`: `len = (end - start) / n`, `pad = min(15, len / 4)`, jedna minuta na blok. Losowość deterministyczna: PRNG zasiany `seed|data|count|wake|sleep`.
-- [ ] Liczba dni naprzód: `min(7, floor(60 / count))` (limit iOS to 64 oczekujące); okno liczone także od „wczoraj”, gdy sen po północy.
-- [ ] Testy: `count` czasów na pełny przyszły dzień; wszystkie w oknie; odstępy > 0; nic przed `now`; ta sama para wejść → ten sam wynik; inny dzień → inne minuty; 10:00–02:00 o 00:30 zawiera czasy przed 02:00; `count=10` → ≤ 60; `count=0` lub puste godziny → `[]`.
-- [ ] Commit `feat(notifications): random check-in times`.
+- [x] Algorytm jak `slots()` w `backend/src/scheduler.js`: `len = (end - start) / n`, `pad = min(15, len / 4)`, jedna minuta na blok. Losowość deterministyczna: PRNG zasiany `seed|data|count|wake|sleep`.
+- [x] Liczba dni naprzód: `min(7, floor(60 / count))` (limit iOS to 64 oczekujące); okno liczone także od „wczoraj”, gdy sen po północy.
+- [x] Testy: `count` czasów na pełny przyszły dzień; wszystkie w oknie; odstępy > 0; nic przed `now`; ta sama para wejść → ten sam wynik; inny dzień → inne minuty; 10:00–02:00 o 00:30 zawiera czasy przed 02:00; `count=10` → ≤ 60; `count=0` lub puste godziny → `[]`.
+- [x] Commit `feat(notifications): random check-in times`.
 
 ## Task 2: Warstwa powiadomień
 **Files:** Create `src/api/notifications.js`, `src/api/notifications.web.js`, `tests/notifications.test.js`; Modify `app.json`. Install: `npx expo install expo-notifications`.
@@ -60,32 +60,34 @@ npx expo start        # i = symulator iOS, w = web
 - `cancelSchedule()`, `sendTestNotification() -> Promise<boolean>` (za 5 s)
 - `subscribeToTaps(onTap: (scheduledAt: Date) => void) -> unsubscribe` (obejmuje zimny start)
 
-- [ ] Kanał Androida `checkins` tworzony przed pytaniem o zgodę. Treść: tytuł „Czas na check-in”, tekst „Co teraz robisz i jak się czujesz?”, `data: { type: 'checkin', scheduledAt }`. Handler pokazuje baner także na pierwszym planie.
-- [ ] Równoległe wywołania `syncSchedule` są szeregowane.
-- [ ] Testy z mockiem modułu: kanał przed zgodą; liczba zaplanowanych; wyłączone → tylko anulowanie; obce `data` ignorowane; dwa równoległe sync → brak duplikatów; web → `unsupported`.
-- [ ] Przed pisaniem sprawdź w dokumentacji v58 nazwy: typ triggera daty, `getLastNotificationResponse`/`clearLastNotificationResponse`, pola handlera.
-- [ ] Commit `feat(notifications): local scheduling`.
+- [x] Kanał Androida `checkins` tworzony przed pytaniem o zgodę. Treść: tytuł „Czas na check-in”, tekst „Co teraz robisz i jak się czujesz?”, `data: { type: 'checkin', scheduledAt }`. Handler pokazuje baner także na pierwszym planie.
+- [x] Równoległe wywołania `syncSchedule` są szeregowane.
+- [x] Testy z mockiem modułu: kanał przed zgodą; liczba zaplanowanych; wyłączone → tylko anulowanie; obce `data` ignorowane; dwa równoległe sync → brak duplikatów; web → `unsupported`.
+- [x] Przed pisaniem sprawdź w dokumentacji v58 nazwy: typ triggera daty, `getLastNotificationResponse`/`clearLastNotificationResponse`, pola handlera.
+- [x] Commit `feat(notifications): local scheduling`.
 
 ## Task 3: Spięcie z aplikacją
 **Files:** Modify `App.js`, `src/screens/OnboardingScreen.jsx`, `src/screens/ProfileScreen.jsx`, testy.
 
 **Interfaces:** `App` dostaje prop `notifications` (domyślnie moduł z Task 2), `OnboardingScreen` prop `requestNotifications = ensurePermission`.
 
-- [ ] Przełącznik `push-permission` pyta o zgodę (jak GPS w PR 2); web: „Powiadomienia działają tylko w aplikacji na telefonie.”, przełącznik nadal zapisuje ustawienie konta.
-- [ ] `syncSchedule` po załadowaniu konta, zapisie ustawień i powrocie aplikacji na pierwszy plan; `cancelSchedule` przy wylogowaniu. Błąd planowania nie blokuje UI.
-- [ ] Tap → overlay `checkin` z `scheduledAt`; jeśli konto się jeszcze ładuje, tap czeka; „Odpuść check-in” tylko zamyka.
-- [ ] Profil: „Wyślij testowe powiadomienie” (`testID="test-notification"`), gdy brak zgody → informacja i „Otwórz ustawienia”.
-- [ ] Testy z fałszywym `notifications` na każdy punkt wyżej; commit `feat(notifications): wire into app`.
+- [x] Przełącznik `push-permission` pyta o zgodę (jak GPS w PR 2); web: „Powiadomienia działają tylko w aplikacji na telefonie.”, przełącznik nadal zapisuje ustawienie konta.
+- [x] `syncSchedule` po załadowaniu konta, zapisie ustawień i powrocie aplikacji na pierwszy plan; `cancelSchedule` przy wylogowaniu. Błąd planowania nie blokuje UI.
+- [x] Tap → overlay `checkin` z `scheduledAt`; jeśli konto się jeszcze ładuje, tap czeka; „Odpuść check-in” tylko zamyka.
+- [x] Profil: „Wyślij testowe powiadomienie” (`testID="test-notification"`), gdy brak zgody → informacja i „Otwórz ustawienia”.
+- [x] Testy z fałszywym `notifications` na każdy punkt wyżej; commit `feat(notifications): wire into app`.
 
 ## Task 4: `is_manual` w backendzie
 **Files:** Modify `backend/src/routes.js`, `frontend/src/api/mappers.js`; testy.
 
-- [ ] `POST /checkins` przyjmuje opcjonalne `is_manual: boolean`, domyślnie `true` (wydziel schemat tak, by dało się go przetestować `node --test` bez Supabase).
-- [ ] `toCheckinBody` wysyła `is_manual: entry.isManual`.
-- [ ] Commit `feat(backend): accept is_manual on check-in create`; README: jak testować powiadomienia.
+- [x] `POST /checkins` przyjmuje opcjonalne `is_manual: boolean`, domyślnie `true` (wydziel schemat tak, by dało się go przetestować `node --test` bez Supabase).
+- [x] `toCheckinBody` wysyła `is_manual: entry.isManual`.
+- [x] Commit `feat(backend): accept is_manual on check-in create`; README: jak testować powiadomienia.
 
 ## Weryfikacja
-- [ ] testy frontend i backend, lint, format zielone.
-- [ ] Symulator: testowe powiadomienie przychodzi; tap z tła i przy zamkniętej aplikacji otwiera check-in z właściwą godziną; w bazie `is_manual = false`.
+- [x] testy frontend i backend, lint, format zielone.
+- [x] Symulator: testowe powiadomienie przychodzi; planowanie i anulowanie działa na prawdziwym module.
+- [x] E2E z Supabase (backend lokalnie bez schedulera): `is_manual = false` i współrzędne w bazie.
+- [ ] Ręcznie: tap w powiadomienie z tła i przy zamkniętej aplikacji (symulatora nie dało się tu klikać; logika ma testy).
 - [ ] Web: brak błędów w konsoli.
 - [ ] Android: nieprzetestowany (brak SDK) — do sprawdzenia przez kogoś z urządzeniem.

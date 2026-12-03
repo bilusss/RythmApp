@@ -25,3 +25,21 @@ jest.mock('react-native-webview', () => {
   const { View } = require('react-native');
   return { WebView: (props) => React.createElement(View, { testID: 'map-view', ...props }) };
 });
+// No notification centre under Jest: permission granted, nothing is ever delivered.
+jest.mock('expo-notifications', () => {
+  const granted = async () => ({ granted: true, status: 'granted', canAskAgain: true });
+  return {
+    AndroidImportance: { DEFAULT: 3 },
+    IosAuthorizationStatus: { PROVISIONAL: 3 },
+    SchedulableTriggerInputTypes: { DATE: 'date', TIME_INTERVAL: 'timeInterval' },
+    setNotificationHandler: jest.fn(),
+    setNotificationChannelAsync: jest.fn(async () => null),
+    getPermissionsAsync: jest.fn(granted),
+    requestPermissionsAsync: jest.fn(granted),
+    scheduleNotificationAsync: jest.fn(async () => 'id'),
+    cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
+    addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+    getLastNotificationResponse: jest.fn(() => null),
+    clearLastNotificationResponse: jest.fn(),
+  };
+});
