@@ -15,8 +15,11 @@ import Input from '../components/Input';
 import Logo from '../components/Logo';
 import SegmentedControl from '../components/SegmentedControl';
 import { theme } from '../styles/theme';
+import { useStyles, useTheme } from '../styles/ThemeContext';
 
 export default function AuthScreen({ onAuthSuccess, onForgotPassword }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -121,7 +124,7 @@ export default function AuthScreen({ onAuthSuccess, onForgotPassword }) {
               keyboardType="email-address"
               autoCapitalize="none"
               error={errors.email}
-              leftIcon={<MailIcon color={theme.colors.iconColor} size={18} />}
+              leftIcon={<MailIcon color={colors.iconColor} size={18} />}
             />
 
             {/* Password Input with inline right header 'Nie pamiętasz hasła?' */}
@@ -138,12 +141,12 @@ export default function AuthScreen({ onAuthSuccess, onForgotPassword }) {
               }}
               secureTextEntry={!showPassword}
               error={errors.password}
-              leftIcon={<LockIcon color={theme.colors.iconColor} size={18} />}
+              leftIcon={<LockIcon color={colors.iconColor} size={18} />}
               rightIcon={
                 showPassword ? (
-                  <EyeOffIcon color={theme.colors.iconColor} size={20} />
+                  <EyeOffIcon color={colors.iconColor} size={20} />
                 ) : (
-                  <EyeIcon color={theme.colors.iconColor} size={20} />
+                  <EyeIcon color={colors.iconColor} size={20} />
                 )
               }
               onRightIconPress={() => setShowPassword((prev) => !prev)}
@@ -199,76 +202,80 @@ export default function AuthScreen({ onAuthSuccess, onForgotPassword }) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.xl,
-    paddingBottom: theme.spacing.xl,
-    justifyContent: 'center',
-  },
-  header: {
-    marginBottom: theme.spacing.xl,
-    alignItems: 'center',
-  },
-  logoWrapper: {
-    marginBottom: theme.spacing.md,
-  },
-  title: {
-    ...theme.typography.title,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  subtitle: {
-    ...theme.typography.subtitle,
-    textAlign: 'center',
-  },
-  card: {
-    width: '100%',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.card,
-    padding: theme.spacing.lg,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 3,
-  },
-  forgotPasswordText: {
-    ...theme.typography.link,
-  },
-  formError: {
-    color: theme.colors.error,
-    fontSize: 13,
-    marginTop: theme.spacing.sm,
-  },
-  buttonContainer: {
-    marginTop: theme.spacing.sm,
-  },
-  footerLinkContainer: {
-    alignItems: 'center',
-    marginTop: theme.spacing.xl,
-    marginBottom: theme.spacing.sm,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: theme.colors.textSecondary,
-  },
-  footerLinkBold: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: theme.colors.textLink,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    keyboardView: {
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.xl,
+      paddingBottom: theme.spacing.xl,
+      justifyContent: 'center',
+    },
+    header: {
+      marginBottom: theme.spacing.xl,
+      alignItems: 'center',
+    },
+    logoWrapper: {
+      marginBottom: theme.spacing.md,
+    },
+    title: {
+      ...theme.typography.title,
+      color: colors.textPrimary,
+      marginBottom: 6,
+      textAlign: 'center',
+    },
+    subtitle: {
+      ...theme.typography.subtitle,
+      color: colors.textSecondary,
+      textAlign: 'center',
+    },
+    card: {
+      width: '100%',
+      backgroundColor: colors.card,
+      borderRadius: theme.borderRadius.card,
+      padding: theme.spacing.lg,
+      shadowColor: colors.shadowNeutral,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.05,
+      shadowRadius: 12,
+      elevation: 3,
+    },
+    forgotPasswordText: {
+      ...theme.typography.link,
+      color: colors.textLink,
+    },
+    formError: {
+      color: colors.error,
+      fontSize: 13,
+      marginTop: theme.spacing.sm,
+    },
+    buttonContainer: {
+      marginTop: theme.spacing.sm,
+    },
+    footerLinkContainer: {
+      alignItems: 'center',
+      marginTop: theme.spacing.xl,
+      marginBottom: theme.spacing.sm,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    footerText: {
+      fontSize: 14,
+      fontWeight: '400',
+      color: colors.textSecondary,
+    },
+    footerLinkBold: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textLink,
+    },
+  });

@@ -4,12 +4,11 @@ import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg
 import { smoothPath } from '../utils/chart';
 import { energyAt } from '../utils/stats';
 import { formatTime, timeToMinutes } from '../utils/date';
-import { theme } from '../styles/theme';
+import { useTheme } from '../styles/ThemeContext';
 
 const HEIGHT = 196;
 const PAD = { left: 40, right: 12, top: 34, bottom: 30 };
 const X_TICKS = [0, 6, 12, 18, 24];
-const SLEEP_FILL = '#ECEBF8';
 
 // Sleep time -> list of [fromHour, toHour] bands inside the 0..24 axis.
 function sleepBands(wakeTime, sleepTime) {
@@ -27,6 +26,7 @@ function sleepBands(wakeTime, sleepTime) {
 
 /** 24-hour energy curve with sleep zone, average line and a marker for the current time. */
 export default function EnergyChart({ points, average, wakeTime, sleepTime, now = new Date() }) {
+  const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const plotWidth = Math.max(width - PAD.left - PAD.right, 0);
   const plotHeight = HEIGHT - PAD.top - PAD.bottom;
@@ -65,7 +65,7 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
               y={PAD.top}
               width={x(to) - x(from)}
               height={plotHeight}
-              fill={SLEEP_FILL}
+              fill={colors.chartSleep}
             />
           ))}
 
@@ -76,14 +76,14 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
                 x2={PAD.left + plotWidth}
                 y1={y(tick)}
                 y2={y(tick)}
-                stroke="#E6E7EF"
+                stroke={colors.chartGrid}
                 strokeWidth={1}
               />
               <SvgText
                 x={PAD.left - 10}
                 y={y(tick) + 4}
                 fontSize={12}
-                fill={theme.colors.textSecondary}
+                fill={colors.textSecondary}
                 textAnchor="end"
               >
                 {tick}
@@ -97,7 +97,7 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
               x={x(tick)}
               y={HEIGHT - 8}
               fontSize={12}
-              fill={theme.colors.textSecondary}
+              fill={colors.textSecondary}
               textAnchor={tick === 0 ? 'start' : tick === 24 ? 'end' : 'middle'}
             >
               {`${tick}:00`}
@@ -110,17 +110,17 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
               x2={PAD.left + plotWidth}
               y1={y(average)}
               y2={y(average)}
-              stroke="#C9C7EE"
+              stroke={colors.chartAverage}
               strokeWidth={1}
               strokeDasharray="4 4"
             />
           ) : null}
 
-          {area ? <Path d={area} fill="#3E39C3" fillOpacity={0.08} /> : null}
+          {area ? <Path d={area} fill={colors.primary} fillOpacity={0.08} /> : null}
           {line ? (
             <Path
               d={line}
-              stroke={theme.colors.primary}
+              stroke={colors.primary}
               strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -134,7 +134,7 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
                   cx={coord.x}
                   cy={coord.y}
                   r={3.5}
-                  fill={theme.colors.primary}
+                  fill={colors.primary}
                 />
               ))
             : null}
@@ -144,24 +144,17 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
             x2={nowX}
             y1={PAD.top - 4}
             y2={y(0)}
-            stroke="#8F8CD9"
+            stroke={colors.chartNow}
             strokeWidth={1.2}
             strokeDasharray="3 3"
           />
-          <Rect
-            x={tooltipX}
-            y={4}
-            width={tooltipWidth}
-            height={24}
-            rx={8}
-            fill={theme.colors.ink}
-          />
+          <Rect x={tooltipX} y={4} width={tooltipWidth} height={24} rx={8} fill={colors.ink} />
           <SvgText
             x={tooltipX + tooltipWidth / 2}
             y={20}
             fontSize={12}
             fontWeight="700"
-            fill="#FFFFFF"
+            fill={colors.onInk}
             textAnchor="middle"
           >
             {formatTime(now)}
@@ -171,8 +164,8 @@ export default function EnergyChart({ points, average, wakeTime, sleepTime, now 
               cx={nowX}
               cy={y(nowValue)}
               r={6}
-              fill="#FFFFFF"
-              stroke={theme.colors.primary}
+              fill={colors.card}
+              stroke={colors.primary}
               strokeWidth={3}
             />
           ) : null}

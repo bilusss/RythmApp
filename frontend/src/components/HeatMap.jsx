@@ -9,10 +9,14 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
-import { theme } from '../styles/theme';
+import { useStyles } from '../styles/ThemeContext';
 
 const HEIGHT = 200;
 const MARGIN = 0.2;
+const LABEL_HEIGHT = 26;
+
+// Generous width of a label (13 pt bold + padding); only used to keep labels apart and inside the map.
+const labelWidth = (text) => text.length * 8 + 24;
 
 // Neutral street-map backdrop; carries no data, only gives the heat spots context.
 function MapBackdrop({ width }) {
@@ -72,13 +76,41 @@ function project(clusters, width) {
   }));
 }
 
+// Labels go to the most visited places first and stay inside the map; a label that would cover one
+// already placed is left out (its heat spot is still drawn).
+function placeLabels(spots, width) {
+  const boxes = [];
+  return [...spots]
+    .sort((a, b) => b.count - a.count)
+    .filter((spot) => spot.label)
+    .map((spot) => {
+      const w = Math.min(labelWidth(spot.label), width - 8);
+      const x = Math.min(Math.max(spot.px, w / 2 + 4), width - w / 2 - 4);
+      const y = Math.min(Math.max(spot.py, LABEL_HEIGHT / 2 + 4), HEIGHT - LABEL_HEIGHT / 2 - 4);
+      return {
+        spot,
+        x,
+        y,
+        box: [x - w / 2 - 4, y - LABEL_HEIGHT / 2 - 2, x + w / 2 + 4, y + LABEL_HEIGHT / 2 + 2],
+      };
+    })
+    .filter(({ box: [left, top, right, bottom] }) => {
+      if (boxes.some(([l, t, r, b]) => left < r && right > l && top < b && bottom > t))
+        return false;
+      boxes.push([left, top, right, bottom]);
+      return true;
+    });
+}
+
 export default function HeatMap({ clusters, gpsEnabled }) {
+  const styles = useStyles(makeStyles);
   const [width, setWidth] = useState(0);
   const spots = width > 0 && clusters.length > 0 ? project(clusters, width) : [];
+  const labels = placeLabels(spots, width);
 
   const emptyMessage = gpsEnabled
     ? 'Brak danych o lokalizacji z ostatnich 7 dni'
-    : 'Włącz lokalizację GPS w ustawieniach, aby zobaczyć mapę miejsc';
+    : 'Włącz lokalizację GPS w\u00A0ustawieniach, aby zobaczyć mapę miejsc';
 
   return (
     <View>
@@ -110,13 +142,15 @@ export default function HeatMap({ clusters, gpsEnabled }) {
           </Svg>
         ) : null}
 
-        {spots.map((spot) => (
+        {labels.map(({ spot, x, y }) => (
           <View
             key={`label-${spot.latitude}:${spot.longitude}`}
             pointerEvents="none"
-            style={[styles.label, { left: spot.px, top: spot.py }]}
+            style={[styles.label, { left: x, top: y, maxWidth: width - 8 }]}
           >
-            <Text style={styles.labelText}>{spot.label}</Text>
+            <Text numberOfLines={1} style={styles.labelText}>
+              {spot.label}
+            </Text>
           </View>
         ))}
 
@@ -147,36 +181,37 @@ export default function HeatMap({ clusters, gpsEnabled }) {
   );
 }
 
-const styles = StyleSheet.create({
-  map: { height: HEIGHT, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EEF0F4' },
-  label: {
-    position: 'absolute',
-    transform: [{ translateX: '-50%' }, { translateY: '-50%' }],
-    backgroundColor: theme.colors.card,
-    borderRadius: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  labelText: { fontSize: 13, fontWeight: '700', color: theme.colors.textPrimary },
-  empty: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  emptyText: {
-    maxWidth: 240,
-    textAlign: 'center',
-    fontSize: 13,
-    fontWeight: '600',
-    color: theme.colors.textSecondary,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    overflow: 'hidden',
-  },
-  legend: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 10 },
-  legendBar: { flex: 1 },
-  legendText: { fontSize: 14, color: theme.colors.textSecondary },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    map: { height: HEIGHT, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EEF0F4' },
+    label: {
+      position: 'absolute',
+      transform: [{ translateX: '-50%' }, { translateY: '-50%' }],
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      paddingHorizontal: 11,
+      paddingVertical: 4,
+      shadowColor: colors.shadowNeutral,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 3,
+      elevation: 2,
+    },
+    labelText: { fontSize: 13, fontWeight: '700', color: colors.textPrimary },
+    empty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+    emptyText: {
+      maxWidth: 240,
+      textAlign: 'center',
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      backgroundColor: colors.card,
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      overflow: 'hidden',
+    },
+    legend: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 10 },
+    legendBar: { flex: 1 },
+    legendText: { fontSize: 14, color: colors.textSecondary },
+  });

@@ -1,7 +1,14 @@
 import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useTheme } from '../styles/ThemeContext';
 
-export function MailIcon({ size = 18, color = '#6B7280' }) {
+function useColor(given, token) {
+  const { colors } = useTheme();
+  return given ?? colors[token];
+}
+
+export function MailIcon({ size = 18, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect x="2.5" y="4.5" width="19" height="15" rx="3.5" stroke={color} strokeWidth={1.8} />
@@ -16,7 +23,8 @@ export function MailIcon({ size = 18, color = '#6B7280' }) {
   );
 }
 
-export function LockIcon({ size = 18, color = '#6B7280' }) {
+export function LockIcon({ size = 18, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect x="4" y="10" width="16" height="11" rx="3" stroke={color} strokeWidth={1.8} />
@@ -31,7 +39,8 @@ export function LockIcon({ size = 18, color = '#6B7280' }) {
   );
 }
 
-export function EyeIcon({ size = 20, color = '#6B7280' }) {
+export function EyeIcon({ size = 20, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -46,7 +55,8 @@ export function EyeIcon({ size = 20, color = '#6B7280' }) {
   );
 }
 
-export function EyeOffIcon({ size = 20, color = '#6B7280' }) {
+export function EyeOffIcon({ size = 20, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -60,7 +70,8 @@ export function EyeOffIcon({ size = 20, color = '#6B7280' }) {
   );
 }
 
-export function BellIcon({ size = 24, color = '#3E39C3' }) {
+export function BellIcon({ size = 24, color: given }) {
+  const color = useColor(given, 'textLink');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -74,7 +85,8 @@ export function BellIcon({ size = 24, color = '#3E39C3' }) {
   );
 }
 
-export function LocationIcon({ size = 24, color = '#2CA26F' }) {
+export function LocationIcon({ size = 24, color: given }) {
+  const color = useColor(given, 'green');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -88,7 +100,8 @@ export function LocationIcon({ size = 24, color = '#2CA26F' }) {
   );
 }
 
-export function SunIcon({ size = 16, color = '#76561D' }) {
+export function SunIcon({ size = 16, color: given }) {
+  const color = useColor(given, 'warmText');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx="12" cy="12" r="3.5" stroke={color} strokeWidth={1.8} />
@@ -102,7 +115,8 @@ export function SunIcon({ size = 16, color = '#76561D' }) {
   );
 }
 
-export function MoonIcon({ size = 16, color = '#3E39C3' }) {
+export function MoonIcon({ size = 16, color: given }) {
+  const color = useColor(given, 'textLink');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -115,7 +129,8 @@ export function MoonIcon({ size = 16, color = '#3E39C3' }) {
   );
 }
 
-export function ClockIcon({ size = 20, color = '#111827' }) {
+export function ClockIcon({ size = 20, color: given }) {
+  const color = useColor(given, 'textPrimary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx="12" cy="12" r="8.5" stroke={color} strokeWidth={1.8} />
@@ -130,7 +145,8 @@ export function ClockIcon({ size = 20, color = '#111827' }) {
   );
 }
 
-export function BarsIcon({ size = 24, color = '#6B7280' }) {
+export function BarsIcon({ size = 24, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -143,7 +159,8 @@ export function BarsIcon({ size = 24, color = '#6B7280' }) {
   );
 }
 
-export function CalendarIcon({ size = 24, color = '#6B7280' }) {
+export function CalendarIcon({ size = 24, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect x="3.5" y="5" width="17" height="15" rx="3.5" stroke={color} strokeWidth={1.8} />
@@ -152,7 +169,8 @@ export function CalendarIcon({ size = 24, color = '#6B7280' }) {
   );
 }
 
-export function SparkIcon({ size = 24, color = '#6B7280', filled = false }) {
+export function SparkIcon({ size = 24, color: given, filled = false }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -166,7 +184,8 @@ export function SparkIcon({ size = 24, color = '#6B7280', filled = false }) {
   );
 }
 
-export function UserIcon({ size = 24, color = '#6B7280' }) {
+export function UserIcon({ size = 24, color: given }) {
+  const color = useColor(given, 'textSecondary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx="12" cy="8" r="4" stroke={color} strokeWidth={1.8} />
@@ -180,7 +199,8 @@ export function UserIcon({ size = 24, color = '#6B7280' }) {
   );
 }
 
-export function PlusIcon({ size = 28, color = '#FFFFFF', strokeWidth = 2.4 }) {
+export function PlusIcon({ size = 28, color: given, strokeWidth = 2.4 }) {
+  const color = useColor(given, 'primaryText');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path d="M12 5v14M5 12h14" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
@@ -188,7 +208,8 @@ export function PlusIcon({ size = 28, color = '#FFFFFF', strokeWidth = 2.4 }) {
   );
 }
 
-export function SlidersIcon({ size = 22, color = '#111827' }) {
+export function SlidersIcon({ size = 22, color: given }) {
+  const color = useColor(given, 'textPrimary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -203,7 +224,8 @@ export function SlidersIcon({ size = 22, color = '#111827' }) {
   );
 }
 
-export function FilterIcon({ size = 22, color = '#111827' }) {
+export function FilterIcon({ size = 22, color: given }) {
+  const color = useColor(given, 'textPrimary');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path d="M4 7h16M7 12h10M10 17h4" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
@@ -211,7 +233,8 @@ export function FilterIcon({ size = 22, color = '#111827' }) {
   );
 }
 
-export function BoltIcon({ size = 18, color = '#8A5A00', filled = false }) {
+export function BoltIcon({ size = 18, color: given, filled = false }) {
+  const color = useColor(given, 'amberText');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -225,7 +248,8 @@ export function BoltIcon({ size = 18, color = '#8A5A00', filled = false }) {
   );
 }
 
-export function CheckIcon({ size = 18, color = '#273A75' }) {
+export function CheckIcon({ size = 18, color: given }) {
+  const color = useColor(given, 'textStrong');
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -239,14 +263,6 @@ export function CheckIcon({ size = 18, color = '#273A75' }) {
   );
 }
 
-const MOOD_FILL = {
-  1: '#FFD2CF',
-  2: '#FFE2D2',
-  3: 'none',
-  4: '#FFE48A',
-  5: '#FFD84D',
-};
-
 const MOUTHS = {
   1: 'M8 17c1-2.200 2.500-3 4-3s3 .8 4 3',
   2: 'M8.500 16.200c1-1.300 2.100-1.800 3.500-1.800s2.500.5 3.500 1.800',
@@ -258,8 +274,11 @@ const MOUTHS = {
  * Mood face for a 1-5 rating. `tinted` fills the face with the mood colour
  * (history rows / selected option); otherwise only the outline is drawn.
  */
-export function MoodIcon({ value, size = 30, color = '#2B2F45', tinted = false }) {
-  const fill = tinted ? MOOD_FILL[value] : 'none';
+export function MoodIcon({ value, size = 30, color: given, tinted = false }) {
+  const { colors } = useTheme();
+  const fill = tinted ? (colors[`mood${value}`] ?? 'none') : 'none';
+  // On a filled face the strokes stay dark in both themes.
+  const color = given ?? (fill === 'none' ? colors.textStrong : colors.moodInk);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx="12" cy="12" r="9.500" stroke={color} fill={fill} strokeWidth={1.8} />
