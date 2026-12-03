@@ -19,3 +19,9 @@ jest.mock('expo-location', () => {
     })),
   };
 });
+// The map is a WebView; under Jest it is a plain View that keeps its props.
+jest.mock('react-native-webview', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return { WebView: (props) => React.createElement(View, { testID: 'map-view', ...props }) };
+});

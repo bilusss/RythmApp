@@ -6,7 +6,15 @@ module.exports = defineConfig([
   expoConfig,
   eslintPluginPrettierRecommended,
   {
-    ignores: ['dist/*', 'build/*', 'node_modules/*', '.expo/*', 'ios/*', 'android/*'],
+    ignores: [
+      'dist/*',
+      'build/*',
+      'node_modules/*',
+      '.expo/*',
+      'ios/*',
+      'android/*',
+      'src/components/map/leafletAssets.js',
+    ],
   },
   {
     files: [

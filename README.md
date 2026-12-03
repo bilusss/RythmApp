@@ -40,6 +40,12 @@ W profilu („Wygląd”) można wybrać motyw: Systemowy, Jasny albo Ciemny. Ko
 
 Przy włączonym GPS aplikacja pobiera pozycję tylko podczas check-inu (uprawnienie „podczas używania”). Na symulatorze iOS pozycję ustawisz przez `xcrun simctl location booted set 50.0647,19.9450`.
 
+## Mapa
+
+Mapa miejsc to Leaflet + Leaflet.heat z kafelkami OpenStreetMap (telefon: WebView, web: iframe). Biblioteki są wbudowane w `frontend/src/components/map/leafletAssets.js`; po ich aktualizacji uruchom `npm run build:map-assets`.
+
+Publiczne serwery kafelków OSM są tylko dla małego ruchu ([zasady](https://operations.osmfoundation.org/policies/tiles/)). Przed wydaniem w sklepie ustaw własną domenę jako Referer (`MAP_BASE_URL` w `MapView.jsx`) albo przejdź na innego dostawcę kafelków.
+
 ## Testy i lint
 
 ```bash

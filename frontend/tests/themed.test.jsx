@@ -24,14 +24,17 @@ const color = (element) => StyleSheet.flatten(element.props.style).color;
 beforeEach(() => AsyncStorage.setItem(THEME_STORAGE_KEY, 'dark'));
 
 it('keeps colour literals out of screens and components', () => {
-  const offenders = ['../src/screens', '../src/components'].flatMap((dir) =>
-    fs
-      .readdirSync(path.join(__dirname, dir))
-      // The fake SVG map is replaced by a real one in the next PR.
-      .filter((file) => file !== 'HeatMap.jsx')
-      .filter((file) =>
-        /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(fs.readFileSync(path.join(__dirname, dir, file), 'utf8'))
-      )
+  const offenders = ['../src/screens', '../src/components', '../src/components/map'].flatMap(
+    (dir) =>
+      fs
+        .readdirSync(path.join(__dirname, dir))
+        // Source files only; the inlined Leaflet build is third-party code.
+        .filter((file) => /\.jsx?$/.test(file) && file !== 'leafletAssets.js')
+        .filter((file) =>
+          /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(
+            fs.readFileSync(path.join(__dirname, dir, file), 'utf8')
+          )
+        )
   );
   expect(offenders).toEqual([]);
 });
