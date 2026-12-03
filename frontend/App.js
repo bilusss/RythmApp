@@ -3,8 +3,8 @@ import React, { useEffect, useReducer, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api as realApi } from './src/api';
-import { getCurrentCoords } from './src/api/location';
 import BottomNav from './src/components/BottomNav';
+import { useLocationCapture } from './src/hooks/useLocationCapture';
 import AuthScreen from './src/screens/AuthScreen';
 import CheckInScreen from './src/screens/CheckInScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -13,29 +13,35 @@ import InsightsScreen from './src/screens/InsightsScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import { appReducer, initialState } from './src/state/appReducer';
-import { theme } from './src/styles/theme';
-import { generateInsights } from './src/utils/insights';
+import { INSIGHT_DAYS, MIN_INSIGHT_ENTRIES } from './src/utils/insights';
+import { filterByDays } from './src/utils/stats';
 import { notify } from './src/utils/notify';
+import { ThemeProvider, useStyles, useTheme } from './src/styles/ThemeContext';
 
 export default function App(props) {
   return (
     <SafeAreaProvider>
-      <AppContent {...props} />
+      <ThemeProvider>
+        <AppContent {...props} />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 function AppContent({ api = realApi }) {
+  const { colors, scheme } = useTheme();
+  const styles = useStyles(makeStyles);
   // Android draws edge-to-edge, so keep content clear of the status bar and system navigation bar.
   const insets = useSafeAreaInsets();
   const [{ user, checkins, insight }, dispatch] = useReducer(appReducer, initialState);
   const [tab, setTab] = useState('dashboard');
   const [overlay, setOverlay] = useState(null); // 'checkin' | 'settings' | null
   const [booting, setBooting] = useState(true);
+  const [generating, setGenerating] = useState(false);
 
   const loadAccount = async () => {
-    const { user: loaded, checkins: loadedCheckins } = await api.load();
-    dispatch({ type: 'load', user: loaded, checkins: loadedCheckins });
+    const { user: loaded, checkins: loadedCheckins, insight: lastInsight } = await api.load();
+    dispatch({ type: 'load', user: loaded, checkins: loadedCheckins, insight: lastInsight });
   };
 
   // Restore a saved session on start.
@@ -81,8 +87,7 @@ function AppContent({ api = realApi }) {
     }
   };
 
-  const handleSaveCheckin = async (entry) => {
-    const coords = user.settings.gpsEnabled ? await getCurrentCoords() : null;
+  const handleSaveCheckin = async (entry, coords) => {
     const serverId = user.settings.categories.find(({ id }) => id === entry.categoryId)?.serverId;
     try {
       const saved = await api.createCheckin(entry, serverId, coords);
@@ -90,6 +95,26 @@ function AppContent({ api = realApi }) {
       setOverlay(null);
     } catch (error) {
       notify('Nie udało się zapisać check-inu', error.message);
+    }
+  };
+
+  // "Wyciągnij wnioski": the backend sends the anonymised entries to Bielik and stores the answer.
+  const handleGenerateInsight = async () => {
+    const total = filterByDays(checkins, INSIGHT_DAYS).length;
+    if (total < MIN_INSIGHT_ENTRIES) {
+      dispatch({
+        type: 'set-insight',
+        insight: { status: 'insufficient', total, days: INSIGHT_DAYS },
+      });
+      return;
+    }
+    setGenerating(true);
+    try {
+      dispatch({ type: 'set-insight', insight: await api.generateInsight(INSIGHT_DAYS, total) });
+    } catch (error) {
+      notify('Nie udało się wyciągnąć wniosków', error.message);
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -104,7 +129,7 @@ function AppContent({ api = realApi }) {
     if (booting) {
       return (
         <View style={styles.boot}>
-          <ActivityIndicator color={theme.colors.textLink} />
+          <ActivityIndicator color={colors.textLink} />
         </View>
       );
     }
@@ -129,7 +154,7 @@ function AppContent({ api = realApi }) {
 
     if (overlay === 'checkin') {
       return (
-        <CheckInScreen
+        <CheckInFlow
           categories={user.settings.categories}
           gpsEnabled={user.settings.gpsEnabled}
           onSave={handleSaveCheckin}
@@ -155,9 +180,8 @@ function AppContent({ api = realApi }) {
             <InsightsScreen
               checkins={checkins}
               insight={insight}
-              onGenerate={() =>
-                dispatch({ type: 'set-insight', insight: generateInsights(checkins, categories) })
-              }
+              generating={generating}
+              onGenerate={handleGenerateInsight}
             />
           ) : null}
           {tab === 'profile' ? (
@@ -189,23 +213,36 @@ function AppContent({ api = realApi }) {
         { paddingTop: insets.top, paddingBottom: showsNav ? 0 : insets.bottom },
       ]}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {renderContent()}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  screen: {
-    flex: 1,
-  },
-  boot: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+// Owns the GPS fix for as long as the check-in form is open.
+function CheckInFlow({ gpsEnabled, onSave, ...props }) {
+  const location = useLocationCapture(gpsEnabled);
+  return (
+    <CheckInScreen
+      {...props}
+      locationStatus={location.status}
+      onSave={async (entry) => onSave(entry, await location.resolve())}
+    />
+  );
+}
+
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    screen: {
+      flex: 1,
+    },
+    boot: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });

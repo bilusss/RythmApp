@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { theme } from '../styles/theme';
+import { useStyles, useTheme } from '../styles/ThemeContext';
 
 export default function Input({
   label,
@@ -17,6 +18,8 @@ export default function Input({
   rightIcon,
   onRightIconPress,
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -38,7 +41,7 @@ export default function Input({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={theme.colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -62,59 +65,61 @@ export default function Input({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: theme.spacing.md,
-    width: '100%',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  label: {
-    ...theme.typography.label,
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    height: 52,
-    borderWidth: 1.5,
-    borderColor: theme.colors.inputBorder,
-    borderRadius: theme.borderRadius.input,
-    paddingHorizontal: theme.spacing.md,
-    backgroundColor: theme.colors.inputBackground,
-  },
-  inputWrapperFocused: {
-    borderColor: theme.colors.inputBorderFocus,
-  },
-  inputWrapperError: {
-    borderColor: theme.colors.error,
-  },
-  leftIconContainer: {
-    marginRight: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  rightIconContainer: {
-    marginLeft: 8,
-    padding: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  input: {
-    flex: 1,
-    height: '100%',
-    fontSize: theme.typography.input.fontSize,
-    fontWeight: theme.typography.input.fontWeight,
-    color: theme.colors.textPrimary,
-  },
-  errorText: {
-    marginTop: theme.spacing.xs,
-    fontSize: 12,
-    fontWeight: '600',
-    color: theme.colors.error,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: theme.spacing.md,
+      width: '100%',
+    },
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    label: {
+      ...theme.typography.label,
+      color: colors.textPrimary,
+    },
+    inputWrapper: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      width: '100%',
+      height: 52,
+      borderWidth: 1.5,
+      borderColor: colors.inputBorder,
+      borderRadius: theme.borderRadius.input,
+      paddingHorizontal: theme.spacing.md,
+      backgroundColor: colors.inputBackground,
+    },
+    inputWrapperFocused: {
+      borderColor: colors.inputBorderFocus,
+    },
+    inputWrapperError: {
+      borderColor: colors.error,
+    },
+    leftIconContainer: {
+      marginRight: 10,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    rightIconContainer: {
+      marginLeft: 8,
+      padding: 4,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    input: {
+      flex: 1,
+      height: '100%',
+      fontSize: theme.typography.input.fontSize,
+      fontWeight: theme.typography.input.fontWeight,
+      color: colors.textPrimary,
+    },
+    errorText: {
+      marginTop: theme.spacing.xs,
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.error,
+    },
+  });

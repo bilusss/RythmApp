@@ -1,12 +1,14 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { theme } from '../styles/theme';
+import { useStyles, useTheme } from '../styles/ThemeContext';
 
 const GAP = 3;
 
 /** Ring chart. Segments are `{ value, color }`; with no data a neutral ring is drawn. */
 export default function DonutChart({ segments, size = 124, strokeWidth = 17, children }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
@@ -27,7 +29,7 @@ export default function DonutChart({ segments, size = 124, strokeWidth = 17, chi
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={total === 0 ? '#ECEDF3' : 'transparent'}
+          stroke={total === 0 ? colors.ringEmpty : 'transparent'}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -51,8 +53,8 @@ export default function DonutChart({ segments, size = 124, strokeWidth = 17, chi
           );
         })}
       </Svg>
-      {/* Keep the label inside the hole of the ring. */}
-      <View style={[styles.center, { padding: strokeWidth + 6 }]} pointerEvents="none">
+      {/* Children stay inside the hole of the ring. */}
+      <View style={[styles.center, { paddingHorizontal: strokeWidth + 6 }]} pointerEvents="none">
         {children}
       </View>
     </View>
@@ -60,47 +62,23 @@ export default function DonutChart({ segments, size = 124, strokeWidth = 17, chi
 }
 
 export function DonutCenter({ value, caption }) {
+  const styles = useStyles(makeStyles);
   return (
     <>
-      <Text
-        style={styles.value}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-        maxFontSizeMultiplier={1.2}
-      >
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.value}>
         {value}
       </Text>
-      <Text
-        style={styles.caption}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        maxFontSizeMultiplier={1.2}
-      >
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.caption}>
         {caption}
       </Text>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  svg: { position: 'absolute' },
-  center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  value: {
-    // Offsets the caption below, so the number itself sits in the middle of the ring.
-    marginTop: 14,
-    fontSize: 22,
-    fontWeight: '800',
-    color: theme.colors.textPrimary,
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
-  caption: {
-    fontSize: 11,
-    color: theme.colors.textSecondary,
-    marginTop: 1,
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    svg: { position: 'absolute' },
+    center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+    value: { fontSize: 24, fontWeight: '800', color: colors.textPrimary },
+    caption: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+  });
