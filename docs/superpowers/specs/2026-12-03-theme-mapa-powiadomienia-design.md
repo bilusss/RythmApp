@@ -1,6 +1,6 @@
 # RythmApp: dark theme, mapa z lokalizacją, powiadomienia
 
-Data: 2026-12-03. Status: do akceptacji.
+Data: 2026-12-03. Status: zaakceptowany. Plany: `docs/superpowers/plans/`.
 
 ## Cel
 
