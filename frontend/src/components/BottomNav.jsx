@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { BarsIcon, CalendarIcon, PlusIcon, SparkIcon, UserIcon } from './Icons';
-import { theme } from '../styles/theme';
+import { useStyles, useTheme } from '../styles/ThemeContext';
 
 const ITEMS = [
   { value: 'dashboard', label: 'Dzisiaj', Icon: BarsIcon },
@@ -11,9 +11,9 @@ const ITEMS = [
   { value: 'profile', label: 'Profil', Icon: UserIcon },
 ];
 
-const INACTIVE = '#6B7280';
-
 export default function BottomNav({ active, onChange, onAdd, bottomInset = 0 }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(bottomInset, styles.bar.paddingBottom) }]}>
       {ITEMS.map((item) => {
@@ -34,7 +34,7 @@ export default function BottomNav({ active, onChange, onAdd, bottomInset = 0 }) 
         }
 
         const isActive = active === item.value;
-        const color = isActive ? theme.colors.primary : INACTIVE;
+        const color = isActive ? colors.textLink : colors.textSecondary;
         return (
           <TouchableOpacity
             key={item.value}
@@ -55,40 +55,41 @@ export default function BottomNav({ active, onChange, onAdd, bottomInset = 0 }) 
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: theme.colors.card,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    paddingTop: 14,
-    paddingBottom: 22,
-    paddingHorizontal: 8,
-    shadowColor: '#1B1F33',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    elevation: 12,
-  },
-  item: { flex: 1, alignItems: 'center', gap: 5, paddingVertical: 2 },
-  label: { fontSize: 13, fontWeight: '500' },
-  labelActive: { fontWeight: '700' },
-  addSlot: { flex: 1, alignItems: 'center' },
-  addButton: {
-    width: 68,
-    height: 68,
-    marginTop: -42,
-    borderRadius: 24,
-    backgroundColor: theme.colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: theme.colors.card,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    elevation: 10,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      backgroundColor: colors.card,
+      borderTopLeftRadius: 30,
+      borderTopRightRadius: 30,
+      paddingTop: 14,
+      paddingBottom: 22,
+      paddingHorizontal: 8,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: -6 },
+      shadowOpacity: 0.07,
+      shadowRadius: 16,
+      elevation: 12,
+    },
+    item: { flex: 1, alignItems: 'center', gap: 5, paddingVertical: 2 },
+    label: { fontSize: 13, fontWeight: '500' },
+    labelActive: { fontWeight: '700' },
+    addSlot: { flex: 1, alignItems: 'center' },
+    addButton: {
+      width: 68,
+      height: 68,
+      marginTop: -42,
+      borderRadius: 24,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 4,
+      borderColor: colors.card,
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.4,
+      shadowRadius: 14,
+      elevation: 10,
+    },
+  });

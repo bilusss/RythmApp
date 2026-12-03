@@ -9,7 +9,7 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
-import { theme } from '../styles/theme';
+import { useStyles } from '../styles/ThemeContext';
 
 const HEIGHT = 200;
 const MARGIN = 0.2;
@@ -103,6 +103,7 @@ function placeLabels(spots, width) {
 }
 
 export default function HeatMap({ clusters, gpsEnabled }) {
+  const styles = useStyles(makeStyles);
   const [width, setWidth] = useState(0);
   const spots = width > 0 && clusters.length > 0 ? project(clusters, width) : [];
   const labels = placeLabels(spots, width);
@@ -180,36 +181,37 @@ export default function HeatMap({ clusters, gpsEnabled }) {
   );
 }
 
-const styles = StyleSheet.create({
-  map: { height: HEIGHT, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EEF0F4' },
-  label: {
-    position: 'absolute',
-    transform: [{ translateX: '-50%' }, { translateY: '-50%' }],
-    backgroundColor: theme.colors.card,
-    borderRadius: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  labelText: { fontSize: 13, fontWeight: '700', color: theme.colors.textPrimary },
-  empty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  emptyText: {
-    maxWidth: 240,
-    textAlign: 'center',
-    fontSize: 13,
-    fontWeight: '600',
-    color: theme.colors.textSecondary,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    overflow: 'hidden',
-  },
-  legend: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 10 },
-  legendBar: { flex: 1 },
-  legendText: { fontSize: 14, color: theme.colors.textSecondary },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    map: { height: HEIGHT, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EEF0F4' },
+    label: {
+      position: 'absolute',
+      transform: [{ translateX: '-50%' }, { translateY: '-50%' }],
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      paddingHorizontal: 11,
+      paddingVertical: 4,
+      shadowColor: colors.shadowNeutral,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 3,
+      elevation: 2,
+    },
+    labelText: { fontSize: 13, fontWeight: '700', color: colors.textPrimary },
+    empty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+    emptyText: {
+      maxWidth: 240,
+      textAlign: 'center',
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      backgroundColor: colors.card,
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      overflow: 'hidden',
+    },
+    legend: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 10 },
+    legendBar: { flex: 1 },
+    legendText: { fontSize: 14, color: colors.textSecondary },
+  });

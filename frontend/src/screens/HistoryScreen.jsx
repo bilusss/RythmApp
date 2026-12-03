@@ -4,11 +4,12 @@ import Card from '../components/Card';
 import CategoryPill from '../components/CategoryPill';
 import { BoltIcon, FilterIcon, MoodIcon } from '../components/Icons';
 import ScreenHeader from '../components/ScreenHeader';
-import { theme } from '../styles/theme';
 import { dayKey, formatDayHeading, formatTime, pluralize } from '../utils/date';
 import { doneCheckins } from '../utils/stats';
+import { useStyles } from '../styles/ThemeContext';
 
 export default function HistoryScreen({ checkins, categories, now = new Date() }) {
+  const styles = useStyles(makeStyles);
   const [filterOpen, setFilterOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState(null);
 
@@ -109,6 +110,7 @@ export default function HistoryScreen({ checkins, categories, now = new Date() }
 }
 
 function FilterChip({ label, active, onPress, testID }) {
+  const styles = useStyles(makeStyles);
   return (
     <TouchableOpacity
       testID={testID}
@@ -121,50 +123,51 @@ function FilterChip({ label, active, onPress, testID }) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: theme.colors.background },
-  content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 56 },
-  filters: { gap: 8, paddingBottom: 14 },
-  chip: {
-    height: 36,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-    backgroundColor: theme.colors.card,
-  },
-  chipActive: { backgroundColor: theme.colors.primary },
-  chipText: { fontSize: 14, fontWeight: '600', color: theme.colors.textSecondary },
-  chipTextActive: { color: theme.colors.primaryText },
-  dayHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 4,
-    marginTop: 4,
-    marginBottom: 10,
-  },
-  dayTitle: { fontSize: 16, fontWeight: '800', color: theme.colors.textPrimary },
-  dayCount: { fontSize: 14, color: theme.colors.textSecondary },
-  dayCard: { paddingVertical: 4, paddingHorizontal: 16, marginBottom: 20 },
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  rowDivider: { borderTopWidth: 1, borderTopColor: theme.colors.divider },
-  time: { width: 56, fontSize: 16, fontWeight: '800', color: theme.colors.textPrimary },
-  category: { flex: 1, paddingRight: 8 },
-  energy: {
-    width: 52,
-    marginLeft: 4,
-    marginRight: 10,
-    fontSize: 15,
-    fontWeight: '700',
-    color: theme.colors.amberText,
-  },
-  empty: { alignItems: 'center', paddingVertical: 36 },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: theme.colors.textPrimary },
-  emptyText: {
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-    color: theme.colors.textSecondary,
-    marginTop: 6,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: colors.background },
+    content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 56 },
+    filters: { gap: 8, paddingBottom: 14 },
+    chip: {
+      height: 36,
+      borderRadius: 18,
+      paddingHorizontal: 14,
+      justifyContent: 'center',
+      backgroundColor: colors.card,
+    },
+    chipActive: { backgroundColor: colors.primary },
+    chipText: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
+    chipTextActive: { color: colors.primaryText },
+    dayHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 4,
+      marginTop: 4,
+      marginBottom: 10,
+    },
+    dayTitle: { fontSize: 16, fontWeight: '800', color: colors.textPrimary },
+    dayCount: { fontSize: 14, color: colors.textSecondary },
+    dayCard: { paddingVertical: 4, paddingHorizontal: 16, marginBottom: 20 },
+    row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
+    rowDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
+    time: { width: 56, fontSize: 16, fontWeight: '800', color: colors.textPrimary },
+    category: { flex: 1, paddingRight: 8 },
+    energy: {
+      width: 52,
+      marginLeft: 4,
+      marginRight: 10,
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.amberText,
+    },
+    empty: { alignItems: 'center', paddingVertical: 36 },
+    emptyTitle: { fontSize: 17, fontWeight: '700', color: colors.textPrimary },
+    emptyText: {
+      fontSize: 14,
+      lineHeight: 20,
+      textAlign: 'center',
+      color: colors.textSecondary,
+      marginTop: 6,
+    },
+  });

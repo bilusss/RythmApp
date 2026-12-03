@@ -1,11 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { categoryColors } from '../models/categories';
+import { useTheme } from '../styles/ThemeContext';
 
 export default function CategoryPill({ category }) {
+  const { scheme } = useTheme();
+  const chip = categoryColors(category, scheme);
   return (
-    <View style={[styles.pill, { backgroundColor: category.background }]}>
+    <View style={[styles.pill, { backgroundColor: chip.background }]}>
       <View style={[styles.dot, { backgroundColor: category.color }]} />
-      <Text numberOfLines={3} style={[styles.text, { color: category.text }]}>
+      <Text numberOfLines={3} style={[styles.text, { color: chip.text }]}>
         {category.name}
       </Text>
     </View>

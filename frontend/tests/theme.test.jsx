@@ -6,10 +6,6 @@ import { Text, TouchableOpacity } from 'react-native';
 import { THEME_STORAGE_KEY, ThemeProvider, useTheme } from '../src/styles/ThemeContext';
 import { darkColors, lightColors } from '../src/styles/theme';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 function Probe() {
   const { scheme, preference, setPreference } = useTheme();
   return (

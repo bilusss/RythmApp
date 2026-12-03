@@ -13,20 +13,24 @@ import InsightsScreen from './src/screens/InsightsScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import { appReducer, initialState } from './src/state/appReducer';
-import { theme } from './src/styles/theme';
 import { INSIGHT_DAYS, MIN_INSIGHT_ENTRIES } from './src/utils/insights';
 import { filterByDays } from './src/utils/stats';
 import { notify } from './src/utils/notify';
+import { ThemeProvider, useStyles, useTheme } from './src/styles/ThemeContext';
 
 export default function App(props) {
   return (
     <SafeAreaProvider>
-      <AppContent {...props} />
+      <ThemeProvider>
+        <AppContent {...props} />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 function AppContent({ api = realApi }) {
+  const { colors, scheme } = useTheme();
+  const styles = useStyles(makeStyles);
   // Android draws edge-to-edge, so keep content clear of the status bar and system navigation bar.
   const insets = useSafeAreaInsets();
   const [{ user, checkins, insight }, dispatch] = useReducer(appReducer, initialState);
@@ -126,7 +130,7 @@ function AppContent({ api = realApi }) {
     if (booting) {
       return (
         <View style={styles.boot}>
-          <ActivityIndicator color={theme.colors.textLink} />
+          <ActivityIndicator color={colors.textLink} />
         </View>
       );
     }
@@ -210,23 +214,24 @@ function AppContent({ api = realApi }) {
         { paddingTop: insets.top, paddingBottom: showsNav ? 0 : insets.bottom },
       ]}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {renderContent()}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  screen: {
-    flex: 1,
-  },
-  boot: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    screen: {
+      flex: 1,
+    },
+    boot: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
