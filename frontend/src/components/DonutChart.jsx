@@ -51,8 +51,8 @@ export default function DonutChart({ segments, size = 124, strokeWidth = 17, chi
           );
         })}
       </Svg>
-      {/* Keep the label inside the hole of the ring. */}
-      <View style={[styles.center, { padding: strokeWidth + 6 }]} pointerEvents="none">
+      {/* Children stay inside the hole of the ring. */}
+      <View style={[styles.center, { paddingHorizontal: strokeWidth + 6 }]} pointerEvents="none">
         {children}
       </View>
     </View>
@@ -62,22 +62,10 @@ export default function DonutChart({ segments, size = 124, strokeWidth = 17, chi
 export function DonutCenter({ value, caption }) {
   return (
     <>
-      <Text
-        style={styles.value}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-        maxFontSizeMultiplier={1.2}
-      >
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.value}>
         {value}
       </Text>
-      <Text
-        style={styles.caption}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        maxFontSizeMultiplier={1.2}
-      >
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.caption}>
         {caption}
       </Text>
     </>
@@ -86,21 +74,7 @@ export function DonutCenter({ value, caption }) {
 
 const styles = StyleSheet.create({
   svg: { position: 'absolute' },
-  center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  value: {
-    // Offsets the caption below, so the number itself sits in the middle of the ring.
-    marginTop: 14,
-    fontSize: 22,
-    fontWeight: '800',
-    color: theme.colors.textPrimary,
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
-  caption: {
-    fontSize: 11,
-    color: theme.colors.textSecondary,
-    marginTop: 1,
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
+  center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  value: { fontSize: 24, fontWeight: '800', color: theme.colors.textPrimary },
+  caption: { fontSize: 12, color: theme.colors.textSecondary, marginTop: 1 },
 });
