@@ -17,6 +17,13 @@ import { MOODS, moodLabel } from '../models/moods';
 import { formatShortDate, formatTime } from '../utils/date';
 import { useStyles, useTheme } from '../styles/ThemeContext';
 
+const LOCATION_TEXT = {
+  off: 'Lokalizacja wyłączona',
+  loading: 'Pobieranie lokalizacji…',
+  ready: 'Lokalizacja pobrana',
+  unavailable: 'Lokalizacja niedostępna — zapiszesz bez niej',
+};
+
 /**
  * Check-in form. `scheduledAt` is the moment the entry is about (the notification time for
  * late check-ins); without it the entry is a manual one made right now.
@@ -24,7 +31,7 @@ import { useStyles, useTheme } from '../styles/ThemeContext';
 export default function CheckInScreen({
   categories,
   scheduledAt,
-  gpsEnabled = false,
+  locationStatus = 'off',
   onSave,
   onSkip,
 }) {
@@ -193,9 +200,7 @@ export default function CheckInScreen({
 
         <View style={styles.location}>
           <LocationIcon size={16} color={colors.textSecondary} />
-          <Text style={styles.locationText}>
-            {gpsEnabled ? 'Lokalizacja pobrana automatycznie' : 'Lokalizacja wyłączona'}
-          </Text>
+          <Text style={styles.locationText}>{LOCATION_TEXT[locationStatus]}</Text>
         </View>
 
         <View style={styles.spacer} />

@@ -3,8 +3,8 @@ import React, { useEffect, useReducer, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api as realApi } from './src/api';
-import { getCurrentCoords } from './src/api/location';
 import BottomNav from './src/components/BottomNav';
+import { useLocationCapture } from './src/hooks/useLocationCapture';
 import AuthScreen from './src/screens/AuthScreen';
 import CheckInScreen from './src/screens/CheckInScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -87,8 +87,7 @@ function AppContent({ api = realApi }) {
     }
   };
 
-  const handleSaveCheckin = async (entry) => {
-    const coords = user.settings.gpsEnabled ? await getCurrentCoords() : null;
+  const handleSaveCheckin = async (entry, coords) => {
     const serverId = user.settings.categories.find(({ id }) => id === entry.categoryId)?.serverId;
     try {
       const saved = await api.createCheckin(entry, serverId, coords);
@@ -155,7 +154,7 @@ function AppContent({ api = realApi }) {
 
     if (overlay === 'checkin') {
       return (
-        <CheckInScreen
+        <CheckInFlow
           categories={user.settings.categories}
           gpsEnabled={user.settings.gpsEnabled}
           onSave={handleSaveCheckin}
@@ -217,6 +216,18 @@ function AppContent({ api = realApi }) {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {renderContent()}
     </View>
+  );
+}
+
+// Owns the GPS fix for as long as the check-in form is open.
+function CheckInFlow({ gpsEnabled, onSave, ...props }) {
+  const location = useLocationCapture(gpsEnabled);
+  return (
+    <CheckInScreen
+      {...props}
+      locationStatus={location.status}
+      onSave={async (entry) => onSave(entry, await location.resolve())}
+    />
   );
 }
 

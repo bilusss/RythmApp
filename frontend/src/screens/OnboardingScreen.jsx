@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Linking,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -8,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { requestLocationPermission } from '../api/location';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import { BellIcon, ClockIcon, LocationIcon, MoonIcon, SunIcon } from '../components/Icons';
@@ -39,7 +42,12 @@ function describeInterval(count, wakeTime, sleepTime) {
   return `Co ok. ${text} ${word}`;
 }
 
-export default function OnboardingScreen({ initialSettings, onComplete, onCancel }) {
+export default function OnboardingScreen({
+  initialSettings,
+  onComplete,
+  onCancel,
+  requestLocation = requestLocationPermission,
+}) {
   const { colors, scheme } = useTheme();
   const styles = useStyles(makeStyles);
   const editing = Boolean(initialSettings);
@@ -60,6 +68,26 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
   );
   const [gpsEnabled, setGpsEnabled] = useState(initialSettings?.gpsEnabled ?? false);
   const [pickerFor, setPickerFor] = useState(null); // 'wake' | 'sleep' | null
+  const [gpsRefusal, setGpsRefusal] = useState(null); // 'denied' | 'blocked' | null
+  const askingForGps = useRef(false);
+
+  // The switch only turns on once the system has actually granted the permission.
+  const toggleGps = async (next) => {
+    if (askingForGps.current) return;
+    setGpsRefusal(null);
+    if (!next) {
+      setGpsEnabled(false);
+      return;
+    }
+    askingForGps.current = true;
+    try {
+      const result = await requestLocation();
+      if (result === 'granted') setGpsEnabled(true);
+      else setGpsRefusal(result);
+    } finally {
+      askingForGps.current = false;
+    }
+  };
 
   const [addingCategory, setAddingCategory] = useState(false);
   const [customName, setCustomName] = useState('');
@@ -296,11 +324,24 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
             label="Dostęp do lokalizacji GPS"
             description="Opcjonalnie, do mapy miejsc"
             value={gpsEnabled}
-            onValueChange={setGpsEnabled}
+            onValueChange={toggleGps}
             testID="gps-permission"
             tone="green"
             last
           />
+          {gpsRefusal ? (
+            <View testID="gps-hint" style={styles.refusal}>
+              <Text style={styles.refusalText}>
+                Brak zgody na lokalizację. Możesz ją włączyć w ustawieniach systemu lub
+                przeglądarki.
+              </Text>
+              {gpsRefusal === 'blocked' && Platform.OS !== 'web' ? (
+                <TouchableOpacity testID="gps-open-settings" onPress={() => Linking.openSettings()}>
+                  <Text style={styles.refusalLink}>Otwórz ustawienia</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
         </Card>
 
         <Button
@@ -379,7 +420,13 @@ function PermissionRow({ label, description, value, onValueChange, testID, tone,
         <Text style={styles.permissionLabel}>{label}</Text>
         <Text style={styles.permissionDescription}>{description}</Text>
       </View>
-      <Toggle testID={testID} value={value} onToggle={() => onValueChange(!value)} />
+      <Toggle
+        testID={testID}
+        value={value}
+        onToggle={() => {
+          onValueChange(!value);
+        }}
+      />
     </View>
   );
 }
@@ -568,6 +615,9 @@ const makeStyles = (colors) =>
     toggleActive: { backgroundColor: colors.primary },
     toggleThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.thumb },
     toggleThumbActive: { alignSelf: 'flex-end' },
+    refusal: { gap: 8, paddingBottom: 12 },
+    refusalText: { fontSize: 13, lineHeight: 19, color: colors.error },
+    refusalLink: { fontSize: 14, fontWeight: '700', color: colors.textLink },
     finishHint: {
       fontSize: 13,
       textAlign: 'center',

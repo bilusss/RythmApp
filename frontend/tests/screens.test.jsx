@@ -27,7 +27,12 @@ describe('CheckInScreen', () => {
     const onSave = jest.fn();
     const user = userEvent.setup();
     await render(
-      <CheckInScreen categories={[praca, nauka]} scheduledAt={now} gpsEnabled onSave={onSave} />
+      <CheckInScreen
+        categories={[praca, nauka]}
+        scheduledAt={now}
+        locationStatus="ready"
+        onSave={onSave}
+      />
     );
 
     expect(screen.getByText('Check-in wygenerowany o 14:20')).toBeTruthy();
