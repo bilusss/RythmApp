@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import { BoltIcon, CheckIcon, ClockIcon, LocationIcon, MoodIcon } from '../components/Icons';
