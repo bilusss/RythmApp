@@ -46,6 +46,12 @@ Mapa miejsc to Leaflet + Leaflet.heat z kafelkami OpenStreetMap (telefon: WebVie
 
 Publiczne serwery kafelków OSM są tylko dla małego ruchu ([zasady](https://operations.osmfoundation.org/policies/tiles/)). Przed wydaniem w sklepie ustaw własną domenę jako Referer (`MAP_BASE_URL` w `MapView.jsx`) albo przejdź na innego dostawcę kafelków.
 
+## Powiadomienia
+
+Przypomnienia o check-inach to lokalne powiadomienia planowane na telefonie (losowe godziny w oknie aktywności, kilka dni naprzód, odświeżane przy otwarciu aplikacji). W profilu jest przycisk „Wyślij testowe powiadomienie”. Na webie nie działają. Push z serwera nie jest zaimplementowany.
+
+Backend musi być w aktualnej wersji, żeby wpisy z powiadomień zapisywały się z `is_manual = false` (po `git pull` na serwerze: `systemctl --user restart rythm-backend`).
+
 ## Testy i lint
 
 ```bash

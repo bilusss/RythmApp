@@ -4,6 +4,7 @@ import { db, ok } from './supabase.js';
 import { planDay, awakeHours } from './scheduler.js';
 import { makeInsight, userTimeZone } from './insights.js';
 import { rateLimit } from './rateLimit.js';
+import { entry, newEntry } from './schemas.js';
 
 const r = Router();
 const time = z.string().regex(/^\d\d:\d\d(:\d\d)?$/);
@@ -20,15 +21,6 @@ const profile = z
     is_onboarded: z.boolean(),
   })
   .partial();
-const entry = z.object({
-  category_id: z.number(),
-  description: z.string().max(500).optional(),
-  mood: z.int().min(1).max(5),
-  energy_level: z.int().min(0).max(100),
-  latitude: z.number().nullish(),
-  longitude: z.number().nullish(),
-});
-
 // ---- profile + onboarding settings ----
 r.get('/me', async (req, res) => {
   const p = ok(await db.from('profiles').select().eq('id', req.user.id).maybeSingle());
@@ -59,11 +51,11 @@ r.delete('/categories/:id', async (req, res) => {
 });
 
 // ---- check-ins ----
-// Manual entry ("+" button) or an offline-queued one: saved straight as 'done'.
+// Manual entry ("+" button) or one filled in from a notification: saved straight as 'done'.
 r.post('/checkins', async (req, res) => {
-  const body = entry.extend({ scheduled_at: z.iso.datetime().optional() }).parse(req.body);
+  const body = newEntry.parse(req.body);
   const now = new Date().toISOString();
-  res.status(201).json(ok(await db.from('checkins').insert({ ...body, scheduled_at: body.scheduled_at ?? now, user_id: req.user.id, status: 'done', is_manual: true, completed_at: now }).select().single()));
+  res.status(201).json(ok(await db.from('checkins').insert({ ...body, scheduled_at: body.scheduled_at ?? now, user_id: req.user.id, status: 'done', completed_at: now }).select().single()));
 });
 
 // Notifications that were sent but not filled in yet.

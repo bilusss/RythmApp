@@ -1,7 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Linking,
-  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -11,12 +9,15 @@ import {
   View,
 } from 'react-native';
 import { requestLocationPermission } from '../api/location';
+import { ensurePermission } from '../api/notifications';
 import Button from '../components/Button';
+import PermissionHint from '../components/PermissionHint';
 import Card from '../components/Card';
 import { BellIcon, ClockIcon, LocationIcon, MoonIcon, SunIcon } from '../components/Icons';
 import Logo from '../components/Logo';
 import Slider from '../components/Slider';
 import TimePickerModal from '../components/TimePickerModal';
+import { usePermissionSwitch } from '../hooks/usePermissionSwitch';
 import {
   buildCategory,
   categoryColors,
@@ -47,6 +48,7 @@ export default function OnboardingScreen({
   onComplete,
   onCancel,
   requestLocation = requestLocationPermission,
+  requestNotifications = ensurePermission,
 }) {
   const { colors, scheme } = useTheme();
   const styles = useStyles(makeStyles);
@@ -68,26 +70,8 @@ export default function OnboardingScreen({
   );
   const [gpsEnabled, setGpsEnabled] = useState(initialSettings?.gpsEnabled ?? false);
   const [pickerFor, setPickerFor] = useState(null); // 'wake' | 'sleep' | null
-  const [gpsRefusal, setGpsRefusal] = useState(null); // 'denied' | 'blocked' | null
-  const askingForGps = useRef(false);
-
-  // The switch only turns on once the system has actually granted the permission.
-  const toggleGps = async (next) => {
-    if (askingForGps.current) return;
-    setGpsRefusal(null);
-    if (!next) {
-      setGpsEnabled(false);
-      return;
-    }
-    askingForGps.current = true;
-    try {
-      const result = await requestLocation();
-      if (result === 'granted') setGpsEnabled(true);
-      else setGpsRefusal(result);
-    } finally {
-      askingForGps.current = false;
-    }
-  };
+  const gps = usePermissionSwitch(setGpsEnabled, requestLocation);
+  const push = usePermissionSwitch(setNotificationsEnabled, requestNotifications);
 
   const [addingCategory, setAddingCategory] = useState(false);
   const [customName, setCustomName] = useState('');
@@ -316,32 +300,35 @@ export default function OnboardingScreen({
             label="Zgoda na wysyłanie powiadomień"
             description="Wymagane do check-inów"
             value={notificationsEnabled}
-            onValueChange={setNotificationsEnabled}
+            onValueChange={push.toggle}
             testID="push-permission"
             tone="purple"
+          />
+          <PermissionHint
+            testID="push-hint"
+            settingsTestID="push-open-settings"
+            refusal={push.refusal}
+            text={
+              push.refusal === 'unsupported'
+                ? 'Powiadomienia działają tylko w aplikacji na telefonie.'
+                : 'Brak zgody na powiadomienia. Możesz ją włączyć w ustawieniach systemu.'
+            }
           />
           <PermissionRow
             label="Dostęp do lokalizacji GPS"
             description="Opcjonalnie, do mapy miejsc"
             value={gpsEnabled}
-            onValueChange={toggleGps}
+            onValueChange={gps.toggle}
             testID="gps-permission"
             tone="green"
             last
           />
-          {gpsRefusal ? (
-            <View testID="gps-hint" style={styles.refusal}>
-              <Text style={styles.refusalText}>
-                Brak zgody na lokalizację. Możesz ją włączyć w ustawieniach systemu lub
-                przeglądarki.
-              </Text>
-              {gpsRefusal === 'blocked' && Platform.OS !== 'web' ? (
-                <TouchableOpacity testID="gps-open-settings" onPress={() => Linking.openSettings()}>
-                  <Text style={styles.refusalLink}>Otwórz ustawienia</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          ) : null}
+          <PermissionHint
+            testID="gps-hint"
+            settingsTestID="gps-open-settings"
+            refusal={gps.refusal}
+            text="Brak zgody na lokalizację. Możesz ją włączyć w ustawieniach systemu lub przeglądarki."
+          />
         </Card>
 
         <Button
@@ -615,9 +602,6 @@ const makeStyles = (colors) =>
     toggleActive: { backgroundColor: colors.primary },
     toggleThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.thumb },
     toggleThumbActive: { alignSelf: 'flex-end' },
-    refusal: { gap: 8, paddingBottom: 12 },
-    refusalText: { fontSize: 13, lineHeight: 19, color: colors.error },
-    refusalLink: { fontSize: 14, fontWeight: '700', color: colors.textLink },
     finishHint: {
       fontSize: 13,
       textAlign: 'center',

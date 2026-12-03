@@ -1,8 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useReducer, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api as realApi } from './src/api';
+import * as realNotifications from './src/api/notifications';
 import BottomNav from './src/components/BottomNav';
 import { useLocationCapture } from './src/hooks/useLocationCapture';
 import AuthScreen from './src/screens/AuthScreen';
@@ -28,7 +29,7 @@ export default function App(props) {
   );
 }
 
-function AppContent({ api = realApi }) {
+function AppContent({ api = realApi, notifications = realNotifications }) {
   const { colors, scheme } = useTheme();
   const styles = useStyles(makeStyles);
   // Android draws edge-to-edge, so keep content clear of the status bar and system navigation bar.
@@ -38,6 +39,45 @@ function AppContent({ api = realApi }) {
   const [overlay, setOverlay] = useState(null); // 'checkin' | 'settings' | null
   const [booting, setBooting] = useState(true);
   const [generating, setGenerating] = useState(false);
+
+  const [checkinAt, setCheckinAt] = useState(null); // set when opened from a notification
+  const [tappedAt, setTappedAt] = useState(null); // a tap waiting for the account to load
+
+  useEffect(() => notifications.subscribeToTaps(setTappedAt), [notifications]);
+
+  // Adjusting state during render (not in an effect) once the account is known.
+  if (tappedAt && !booting) {
+    setTappedAt(null);
+    // Without a signed-in, configured account there is nothing to fill in: drop the tap.
+    if (user?.isOnboarded) {
+      setCheckinAt(tappedAt);
+      setOverlay('checkin');
+    }
+  }
+
+  // Plan on load and after every settings change, and top the plan up when the app is reopened.
+  useEffect(() => {
+    if (!user?.isOnboarded) return undefined;
+    const plan = () =>
+      notifications
+        .syncSchedule(user.settings, { seed: user.email })
+        .catch((error) => console.warn('Could not plan notifications:', error));
+    plan();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') plan();
+    });
+    return () => subscription.remove();
+  }, [notifications, user?.isOnboarded, user?.email, user?.settings]);
+
+  const cancelNotifications = () =>
+    notifications
+      .cancelSchedule()
+      .catch((error) => console.warn('Could not cancel notifications:', error));
+
+  const openCheckin = (at = null) => {
+    setCheckinAt(at);
+    setOverlay('checkin');
+  };
 
   const loadAccount = async () => {
     const { user: loaded, checkins: loadedCheckins, insight: lastInsight } = await api.load();
@@ -49,6 +89,8 @@ function AppContent({ api = realApi }) {
     (async () => {
       try {
         if (await api.hasSession()) await loadAccount();
+        // Signed out elsewhere or expired: reminders for that account must stop.
+        else await cancelNotifications();
       } catch {
         // No usable session or server down: fall through to the login screen.
       } finally {
@@ -120,6 +162,7 @@ function AppContent({ api = realApi }) {
 
   const signOut = async () => {
     await api.signOut().catch(() => {});
+    await cancelNotifications();
     dispatch({ type: 'sign-out' });
     setTab('dashboard');
     setOverlay(null);
@@ -155,6 +198,8 @@ function AppContent({ api = realApi }) {
     if (overlay === 'checkin') {
       return (
         <CheckInFlow
+          key={checkinAt?.getTime() ?? 'manual'}
+          scheduledAt={checkinAt ?? undefined}
           categories={user.settings.categories}
           gpsEnabled={user.settings.gpsEnabled}
           onSave={handleSaveCheckin}
@@ -190,13 +235,15 @@ function AppContent({ api = realApi }) {
               checkins={checkins}
               onEditSettings={() => setOverlay('settings')}
               onLogout={signOut}
+              onTestNotification={notifications.sendTestNotification}
+              hasNotificationPermission={notifications.hasPermission}
             />
           ) : null}
         </View>
         <BottomNav
           active={tab}
           onChange={setTab}
-          onAdd={() => setOverlay('checkin')}
+          onAdd={() => openCheckin()}
           bottomInset={insets.bottom}
         />
       </>

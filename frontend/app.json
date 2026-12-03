@@ -26,7 +26,8 @@
         {
           "locationWhenInUsePermission": "Rytm zapisuje miejsce check-inu, aby pokazać mapę miejsc."
         }
-      ]
+      ],
+      "expo-notifications"
     ]
   }
 }

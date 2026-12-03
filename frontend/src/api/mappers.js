@@ -62,6 +62,7 @@ export function toCheckinBody(entry, serverCategoryId, coords) {
     latitude: coords?.latitude ?? null,
     longitude: coords?.longitude ?? null,
     scheduled_at: entry.scheduledAt ? new Date(entry.scheduledAt).toISOString() : undefined,
+    is_manual: entry.isManual,
   };
 }
 
