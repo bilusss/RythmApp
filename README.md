@@ -36,6 +36,10 @@ Rejestracja, logowanie, check-iny i „Wyciągnij wnioski” (Bielik) idą przez
 
 W profilu („Wygląd”) można wybrać motyw: Systemowy, Jasny albo Ciemny. Kolory są w `frontend/src/styles/theme.js` (dwie palety o tych samych kluczach); w komponentach używaj `useTheme()` i `useStyles(makeStyles)`, bez kolorów wpisanych na sztywno.
 
+## Lokalizacja
+
+Przy włączonym GPS aplikacja pobiera pozycję tylko podczas check-inu (uprawnienie „podczas używania”). Na symulatorze iOS pozycję ustawisz przez `xcrun simctl location booted set 50.0647,19.9450`.
+
 ## Testy i lint
 
 ```bash

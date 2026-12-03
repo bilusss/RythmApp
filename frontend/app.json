@@ -19,6 +19,14 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Rytm zapisuje miejsce check-inu, aby pokazać mapę miejsc."
+        }
+      ]
+    ]
   }
 }
