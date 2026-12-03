@@ -32,6 +32,10 @@ npx expo start               # w = przeglądarka, i = symulator iOS, QR = Expo G
 
 Rejestracja, logowanie, check-iny i „Wyciągnij wnioski” (Bielik) idą przez adres z `EXPO_PUBLIC_API_URL`.
 
+## Motyw
+
+W profilu („Wygląd”) można wybrać motyw: Systemowy, Jasny albo Ciemny. Kolory są w `frontend/src/styles/theme.js` (dwie palety o tych samych kluczach); w komponentach używaj `useTheme()` i `useStyles(makeStyles)`, bez kolorów wpisanych na sztywno.
+
 ## Testy i lint
 
 ```bash

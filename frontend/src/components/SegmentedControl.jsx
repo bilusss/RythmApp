@@ -1,8 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { theme } from '../styles/theme';
+import { useStyles } from '../styles/ThemeContext';
 
 export default function SegmentedControl({ tabs, activeTab, onTabChange, testID }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.container} testID={testID}>
       {tabs.map((tab) => {
@@ -27,39 +29,40 @@ export default function SegmentedControl({ tabs, activeTab, onTabChange, testID 
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    backgroundColor: theme.colors.segmentBackground,
-    borderRadius: theme.borderRadius.md,
-    padding: 4,
-    marginBottom: theme.spacing.lg,
-    width: '100%',
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: theme.borderRadius.sm + 2,
-  },
-  activeTab: {
-    backgroundColor: theme.colors.segmentActive,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  tabText: {
-    fontSize: 14,
-  },
-  activeTabText: {
-    color: theme.colors.segmentActiveText,
-    fontWeight: '600',
-  },
-  inactiveTabText: {
-    color: theme.colors.segmentInactiveText,
-    fontWeight: '500',
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      backgroundColor: colors.segmentBackground,
+      borderRadius: theme.borderRadius.md,
+      padding: 4,
+      marginBottom: theme.spacing.lg,
+      width: '100%',
+    },
+    tab: {
+      flex: 1,
+      paddingVertical: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: theme.borderRadius.sm + 2,
+    },
+    activeTab: {
+      backgroundColor: colors.segmentActive,
+      shadowColor: colors.shadowNeutral,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.08,
+      shadowRadius: 2,
+      elevation: 2,
+    },
+    tabText: {
+      fontSize: 14,
+    },
+    activeTabText: {
+      color: colors.segmentActiveText,
+      fontWeight: '600',
+    },
+    inactiveTabText: {
+      color: colors.segmentInactiveText,
+      fontWeight: '500',
+    },
+  });

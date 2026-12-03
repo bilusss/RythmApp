@@ -27,6 +27,12 @@ export function buildCategory(name, color) {
   };
 }
 
+// Chip colours for the active theme; the stored ones are tuned for light backgrounds.
+export function categoryColors(category, scheme) {
+  if (scheme !== 'dark') return { background: category.background, text: category.text };
+  return { background: shade(category.color, 0.68), text: tint(category.color, 0.6) };
+}
+
 export const DEFAULT_CATEGORIES = [
   buildCategory('Nauka', '#7954E8'),
   buildCategory('Obowiązki domowe', '#D94F78'),
