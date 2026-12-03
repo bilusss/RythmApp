@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Linking,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -8,15 +10,21 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { requestLocationPermission } from '../api/location';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import { BellIcon, ClockIcon, LocationIcon, MoonIcon, SunIcon } from '../components/Icons';
 import Logo from '../components/Logo';
 import Slider from '../components/Slider';
 import TimePickerModal from '../components/TimePickerModal';
-import { buildCategory, CUSTOM_CATEGORY_COLORS, DEFAULT_CATEGORIES } from '../models/categories';
-import { theme } from '../styles/theme';
+import {
+  buildCategory,
+  categoryColors,
+  CUSTOM_CATEGORY_COLORS,
+  DEFAULT_CATEGORIES,
+} from '../models/categories';
 import { activeHoursPerDay, formatTime12, pluralize } from '../utils/date';
+import { useStyles, useTheme } from '../styles/ThemeContext';
 
 // "Co ok. 3 godziny" derived from the chosen schedule and number of notifications.
 function describeInterval(count, wakeTime, sleepTime) {
@@ -34,7 +42,14 @@ function describeInterval(count, wakeTime, sleepTime) {
   return `Co ok. ${text} ${word}`;
 }
 
-export default function OnboardingScreen({ initialSettings, onComplete, onCancel }) {
+export default function OnboardingScreen({
+  initialSettings,
+  onComplete,
+  onCancel,
+  requestLocation = requestLocationPermission,
+}) {
+  const { colors, scheme } = useTheme();
+  const styles = useStyles(makeStyles);
   const editing = Boolean(initialSettings);
   const initialCategories = initialSettings?.categories ?? [];
 
@@ -53,6 +68,26 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
   );
   const [gpsEnabled, setGpsEnabled] = useState(initialSettings?.gpsEnabled ?? false);
   const [pickerFor, setPickerFor] = useState(null); // 'wake' | 'sleep' | null
+  const [gpsRefusal, setGpsRefusal] = useState(null); // 'denied' | 'blocked' | null
+  const askingForGps = useRef(false);
+
+  // The switch only turns on once the system has actually granted the permission.
+  const toggleGps = async (next) => {
+    if (askingForGps.current) return;
+    setGpsRefusal(null);
+    if (!next) {
+      setGpsEnabled(false);
+      return;
+    }
+    askingForGps.current = true;
+    try {
+      const result = await requestLocation();
+      if (result === 'granted') setGpsEnabled(true);
+      else setGpsRefusal(result);
+    } finally {
+      askingForGps.current = false;
+    }
+  };
 
   const [addingCategory, setAddingCategory] = useState(false);
   const [customName, setCustomName] = useState('');
@@ -120,17 +155,21 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
 
         <Text style={styles.title}>Ustaw swój rytm dnia</Text>
         <Text style={styles.subtitle}>
-          Wybierz, co chcesz śledzić i kiedy możemy pytać{`\n`}Cię o samopoczucie.
+          {'Wybierz, co chcesz śledzić i kiedy możemy pytać Cię o\u00A0samopoczucie.'}
         </Text>
 
         <Card>
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>Twoje kategorie czasu</Text>
-            <Text style={styles.cardMeta}>{selectedIds.length} aktywnych</Text>
+            <Text style={styles.cardMeta}>
+              {selectedIds.length}{' '}
+              {pluralize(selectedIds.length, ['aktywna', 'aktywne', 'aktywnych'])}
+            </Text>
           </View>
           <View style={styles.categoryGrid}>
             {categories.map((category) => {
               const selected = selectedIds.includes(category.id);
+              const chip = categoryColors(category, scheme);
               return (
                 <TouchableOpacity
                   key={category.id}
@@ -139,14 +178,14 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
                   onPress={() => toggleCategory(category.id)}
                   style={[
                     styles.categoryChip,
-                    { backgroundColor: selected ? category.background : theme.colors.background },
+                    { backgroundColor: selected ? chip.background : colors.background },
                   ]}
                 >
                   <View style={[styles.categoryDot, { backgroundColor: category.color }]} />
                   <Text
                     style={[
                       styles.categoryText,
-                      { color: selected ? category.text : theme.colors.textMuted },
+                      { color: selected ? chip.text : colors.textMuted },
                     ]}
                   >
                     {category.name}
@@ -166,7 +205,7 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
                   setCustomError('');
                 }}
                 placeholder="Nazwa kategorii"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 maxLength={24}
                 style={styles.customInput}
               />
@@ -266,8 +305,9 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
               testID="sleep-time"
             />
           </View>
+          {/* Non-breaking space after "w", so it never ends a line on its own. */}
           <Text style={styles.scheduleHint}>
-            Powiadomienia pojawią się tylko w tym przedziale, w losowych odstępach.
+            {'Powiadomienia pojawią się tylko w\u00A0tym przedziale, w\u00A0losowych odstępach.'}
           </Text>
         </Card>
 
@@ -284,11 +324,24 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
             label="Dostęp do lokalizacji GPS"
             description="Opcjonalnie, do mapy miejsc"
             value={gpsEnabled}
-            onValueChange={setGpsEnabled}
+            onValueChange={toggleGps}
             testID="gps-permission"
             tone="green"
             last
           />
+          {gpsRefusal ? (
+            <View testID="gps-hint" style={styles.refusal}>
+              <Text style={styles.refusalText}>
+                Brak zgody na lokalizację. Możesz ją włączyć w ustawieniach systemu lub
+                przeglądarki.
+              </Text>
+              {gpsRefusal === 'blocked' && Platform.OS !== 'web' ? (
+                <TouchableOpacity testID="gps-open-settings" onPress={() => Linking.openSettings()}>
+                  <Text style={styles.refusalLink}>Otwórz ustawienia</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
         </Card>
 
         <Button
@@ -321,6 +374,8 @@ export default function OnboardingScreen({ initialSettings, onComplete, onCancel
 }
 
 function ScheduleField({ label, icon, value, tone, onPress, testID }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const warm = tone === 'warm';
   return (
     <TouchableOpacity
@@ -330,12 +385,19 @@ function ScheduleField({ label, icon, value, tone, onPress, testID }) {
     >
       <View style={styles.scheduleLabelRow}>
         {icon}
-        <Text style={[styles.scheduleLabel, { color: warm ? '#76561D' : theme.colors.primary }]}>
+        <Text style={[styles.scheduleLabel, { color: warm ? colors.warmText : colors.textLink }]}>
           {label}
         </Text>
       </View>
       <View style={styles.scheduleValueRow}>
-        <Text style={styles.scheduleValue}>{formatTime12(value)}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={styles.scheduleValue}
+        >
+          {formatTime12(value)}
+        </Text>
         <ClockIcon size={22} />
       </View>
     </TouchableOpacity>
@@ -343,6 +405,7 @@ function ScheduleField({ label, icon, value, tone, onPress, testID }) {
 }
 
 function PermissionRow({ label, description, value, onValueChange, testID, tone, last }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={[styles.permissionRow, last && styles.permissionRowLast]}>
       <View
@@ -357,12 +420,19 @@ function PermissionRow({ label, description, value, onValueChange, testID, tone,
         <Text style={styles.permissionLabel}>{label}</Text>
         <Text style={styles.permissionDescription}>{description}</Text>
       </View>
-      <Toggle testID={testID} value={value} onToggle={() => onValueChange(!value)} />
+      <Toggle
+        testID={testID}
+        value={value}
+        onToggle={() => {
+          onValueChange(!value);
+        }}
+      />
     </View>
   );
 }
 
 function Toggle({ value, onToggle, testID }) {
+  const styles = useStyles(makeStyles);
   return (
     <TouchableOpacity
       testID={testID}
@@ -376,163 +446,182 @@ function Toggle({ value, onToggle, testID }) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: theme.colors.background },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 22,
-  },
-  brand: { flexDirection: 'row', alignItems: 'center' },
-  brandName: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: theme.colors.textPrimary,
-    marginLeft: 12,
-  },
-  stepLabel: { fontSize: 14, fontWeight: '500', color: theme.colors.textSecondary },
-  title: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: '800',
-    letterSpacing: -0.6,
-    color: theme.colors.textPrimary,
-    marginBottom: 6,
-  },
-  subtitle: { fontSize: 15, lineHeight: 22, color: theme.colors.textSecondary, marginBottom: 18 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cardTitle: {
-    flexShrink: 1,
-    fontSize: 17,
-    lineHeight: 22,
-    fontWeight: '700',
-    color: theme.colors.textPrimary,
-  },
-  cardMeta: { fontSize: 14, color: theme.colors.textSecondary },
-  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  categoryChip: {
-    height: 40,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  categoryDot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
-  categoryText: { fontSize: 14.5, fontWeight: '600' },
-  addCategory: {
-    alignSelf: 'flex-start',
-    height: 40,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#AEB3C1',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    marginTop: 8,
-  },
-  addCategoryPlus: { fontSize: 22, lineHeight: 24, color: theme.colors.primary, marginRight: 8 },
-  addCategoryText: { fontSize: 15, color: theme.colors.primary, fontWeight: '600' },
-  customForm: {
-    marginTop: 12,
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: theme.colors.background,
-  },
-  customInput: {
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: theme.colors.inputBorder,
-    backgroundColor: theme.colors.card,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    color: theme.colors.textPrimary,
-  },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 3, borderColor: 'transparent' },
-  swatchActive: { borderColor: theme.colors.ink },
-  customError: { fontSize: 12, fontWeight: '600', color: theme.colors.error, marginTop: 10 },
-  customActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 18,
-    marginTop: 12,
-  },
-  customCancel: { fontSize: 15, fontWeight: '600', color: theme.colors.textSecondary },
-  customSubmit: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: 12,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-  },
-  customSubmitText: { fontSize: 15, fontWeight: '700', color: theme.colors.primaryText },
-  valueBadge: {
-    backgroundColor: theme.colors.lilac,
-    borderRadius: 12,
-    minWidth: 40,
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  valueBadgeText: { color: theme.colors.primary, fontSize: 19, fontWeight: '800' },
-  sliderArea: { marginTop: 12 },
-  sliderLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  sliderLabel: { fontSize: 14, color: theme.colors.textSecondary },
-  scheduleRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  scheduleField: { flex: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 14 },
-  scheduleWarm: { backgroundColor: '#FFF4DD' },
-  scheduleCool: { backgroundColor: '#EAE8FF' },
-  scheduleLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  scheduleLabel: { fontSize: 14, fontWeight: '500' },
-  scheduleValueRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  scheduleValue: { fontSize: 22, fontWeight: '800', color: theme.colors.textPrimary },
-  scheduleHint: { fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary, marginTop: 14 },
-  permissionsCard: { paddingVertical: 6 },
-  permissionRow: {
-    minHeight: 74,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
-  },
-  permissionRowLast: { borderBottomWidth: 0 },
-  permissionIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-  },
-  permissionIconPurple: { backgroundColor: theme.colors.lilac },
-  permissionIconGreen: { backgroundColor: '#DDF4E7' },
-  permissionCopy: { flex: 1, paddingRight: 12 },
-  permissionLabel: {
-    fontSize: 16,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: theme.colors.textPrimary,
-  },
-  permissionDescription: { fontSize: 14, color: theme.colors.textSecondary, marginTop: 2 },
-  toggle: {
-    width: 52,
-    height: 30,
-    borderRadius: 15,
-    padding: 3,
-    justifyContent: 'center',
-    backgroundColor: '#D9DDE7',
-  },
-  toggleActive: { backgroundColor: theme.colors.primary },
-  toggleThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFFFFF' },
-  toggleThumbActive: { alignSelf: 'flex-end' },
-  finishHint: {
-    fontSize: 13,
-    textAlign: 'center',
-    color: theme.colors.textSecondary,
-    marginTop: 12,
-  },
-});
+const makeStyles = (colors) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: colors.background },
+    content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 22,
+    },
+    brand: { flexDirection: 'row', alignItems: 'center' },
+    brandName: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      marginLeft: 12,
+    },
+    stepLabel: { fontSize: 14, fontWeight: '500', color: colors.textSecondary },
+    title: {
+      fontSize: 30,
+      lineHeight: 36,
+      fontWeight: '800',
+      letterSpacing: -0.6,
+      color: colors.textPrimary,
+      marginBottom: 6,
+    },
+    subtitle: { fontSize: 15, lineHeight: 22, color: colors.textSecondary, marginBottom: 18 },
+    cardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 12,
+    },
+    cardTitle: {
+      flexShrink: 1,
+      fontSize: 17,
+      lineHeight: 22,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    cardMeta: { fontSize: 14, color: colors.textSecondary },
+    categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+    categoryChip: {
+      height: 40,
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    categoryDot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
+    categoryText: { fontSize: 14.5, fontWeight: '600' },
+    addCategory: {
+      alignSelf: 'flex-start',
+      height: 40,
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
+      borderColor: colors.dashed,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      marginTop: 8,
+    },
+    addCategoryPlus: { fontSize: 22, lineHeight: 24, color: colors.textLink, marginRight: 8 },
+    addCategoryText: { fontSize: 15, color: colors.textLink, fontWeight: '600' },
+    customForm: {
+      marginTop: 12,
+      padding: 14,
+      borderRadius: 16,
+      backgroundColor: colors.background,
+    },
+    customInput: {
+      height: 44,
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: colors.inputBorder,
+      backgroundColor: colors.card,
+      paddingHorizontal: 14,
+      fontSize: 15,
+      color: colors.textPrimary,
+    },
+    swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
+    swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 3, borderColor: 'transparent' },
+    swatchActive: { borderColor: colors.ink },
+    customError: { fontSize: 12, fontWeight: '600', color: colors.error, marginTop: 10 },
+    customActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      gap: 18,
+      marginTop: 12,
+    },
+    customCancel: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    customSubmit: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+    },
+    customSubmitText: { fontSize: 15, fontWeight: '700', color: colors.primaryText },
+    valueBadge: {
+      backgroundColor: colors.lilac,
+      borderRadius: 12,
+      minWidth: 40,
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+    },
+    valueBadgeText: { color: colors.textLink, fontSize: 19, fontWeight: '800' },
+    sliderArea: { marginTop: 12 },
+    sliderLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
+    sliderLabel: { fontSize: 14, color: colors.textSecondary },
+    scheduleRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+    scheduleField: { flex: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 14 },
+    scheduleWarm: { backgroundColor: colors.warmBg },
+    scheduleCool: { backgroundColor: colors.coolBg },
+    scheduleLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+    scheduleLabel: { fontSize: 14, fontWeight: '500' },
+    scheduleValueRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 6,
+    },
+    scheduleValue: {
+      flexShrink: 1,
+      fontSize: 22,
+      fontWeight: '800',
+      color: colors.textPrimary,
+    },
+    scheduleHint: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginTop: 14 },
+    permissionsCard: { paddingVertical: 6 },
+    permissionRow: {
+      minHeight: 74,
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    permissionRowLast: { borderBottomWidth: 0 },
+    permissionIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 14,
+    },
+    permissionIconPurple: { backgroundColor: colors.lilac },
+    permissionIconGreen: { backgroundColor: colors.greenBg },
+    permissionCopy: { flex: 1, paddingRight: 12 },
+    permissionLabel: {
+      fontSize: 16,
+      lineHeight: 21,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    permissionDescription: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
+    toggle: {
+      width: 52,
+      height: 30,
+      borderRadius: 15,
+      padding: 3,
+      justifyContent: 'center',
+      backgroundColor: colors.toggleOff,
+    },
+    toggleActive: { backgroundColor: colors.primary },
+    toggleThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.thumb },
+    toggleThumbActive: { alignSelf: 'flex-end' },
+    refusal: { gap: 8, paddingBottom: 12 },
+    refusalText: { fontSize: 13, lineHeight: 19, color: colors.error },
+    refusalLink: { fontSize: 14, fontWeight: '700', color: colors.textLink },
+    finishHint: {
+      fontSize: 13,
+      textAlign: 'center',
+      color: colors.textSecondary,
+      marginTop: 12,
+    },
+  });

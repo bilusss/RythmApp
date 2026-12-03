@@ -4,3 +4,4 @@ dist/
 build/
 ios/
 android/
+src/components/map/leafletAssets.js
