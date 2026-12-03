@@ -15,7 +15,7 @@ const INACTIVE = '#6B7280';
 
 export default function BottomNav({ active, onChange, onAdd, bottomInset = 0 }) {
   return (
-    <View style={[styles.bar, { paddingBottom: styles.bar.paddingBottom + bottomInset }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(bottomInset, styles.bar.paddingBottom) }]}>
       {ITEMS.map((item) => {
         if (item.value === 'add') {
           return (
