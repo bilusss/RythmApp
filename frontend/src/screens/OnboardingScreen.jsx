@@ -126,7 +126,7 @@ export default function OnboardingScreen({
         <View style={styles.header}>
           <View style={styles.brand}>
             <Logo size={40} />
-            <Text style={styles.brandName}>Rytm</Text>
+            <Text style={styles.brandName}>Rythm</Text>
           </View>
           {editing && onCancel ? (
             <TouchableOpacity testID="cancel-settings" onPress={onCancel}>

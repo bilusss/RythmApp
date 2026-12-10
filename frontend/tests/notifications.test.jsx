@@ -261,7 +261,7 @@ describe('app', () => {
   it('cancels leftovers when there is no session', async () => {
     const t = setup({ session: false });
     await render(<App api={t.api} notifications={t.notifications} />);
-    await screen.findByText('Witaj w Rytm');
+    await screen.findByText('Witaj w Rythm');
     expect(t.notifications.cancelSchedule).toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "src",
+    "name": "Rythm",
     "slug": "src",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.bilusss.rythm",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -24,7 +25,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Rytm zapisuje miejsce check-inu, aby pokazać mapę miejsc."
+          "locationWhenInUsePermission": "Rythm zapisuje miejsce check-inu, aby pokazać mapę miejsc."
         }
       ],
       "expo-notifications"

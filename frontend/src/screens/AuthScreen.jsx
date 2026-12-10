@@ -95,7 +95,7 @@ export default function AuthScreen({ onAuthSuccess, onForgotPassword }) {
             <View style={styles.logoWrapper}>
               <Logo size={68} testID="app-logo" />
             </View>
-            <Text style={styles.title}>Witaj w Rytm</Text>
+            <Text style={styles.title}>Witaj w Rythm</Text>
             <Text style={styles.subtitle}>Zaloguj się, aby śledzić swój dzień.</Text>
           </View>
 

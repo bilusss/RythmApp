@@ -7,7 +7,7 @@ describe('AuthScreen', () => {
     await render(<AuthScreen />);
 
     expect(screen.getByTestId('app-logo')).toBeTruthy();
-    expect(screen.getByText('Witaj w Rytm')).toBeTruthy();
+    expect(screen.getByText('Witaj w Rythm')).toBeTruthy();
     expect(screen.getByText('Zaloguj się, aby śledzić swój dzień.')).toBeTruthy();
     expect(screen.getByTestId('email-input')).toBeTruthy();
     expect(screen.getByTestId('password-input')).toBeTruthy();

@@ -40,7 +40,7 @@ it('keeps colour literals out of screens and components', () => {
 });
 
 it.each([
-  ['Auth', <AuthScreen key="a" />, 'Witaj w Rytm'],
+  ['Auth', <AuthScreen key="a" />, 'Witaj w Rythm'],
   ['Onboarding', <OnboardingScreen key="o" />, 'Ustaw swój rytm dnia'],
   ['Dashboard', <DashboardScreen key="d" checkins={[]} categories={[]} />, 'Twój dzień'],
   ['History', <HistoryScreen key="h" checkins={[]} categories={[]} />, 'Historia'],

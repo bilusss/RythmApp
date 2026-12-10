@@ -65,6 +65,6 @@ describe('App flow', () => {
     await user.press(screen.getByTestId('nav-profile'));
     expect(screen.getByTestId('stat-checkins')).toHaveTextContent('1');
     await user.press(screen.getByTestId('logout'));
-    expect(screen.getByText('Witaj w Rytm')).toBeTruthy();
+    expect(screen.getByText('Witaj w Rythm')).toBeTruthy();
   });
 });
